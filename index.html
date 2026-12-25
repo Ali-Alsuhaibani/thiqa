@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<title>Thiqa - Which sensor can you trust?</title>
+<style>
+/* Steel, page and card colors are shared with Sanad. The electric blue is Thiqa's own. */
+:root{--bg:#dfe4e8;--steel:#1f3342;--deep:#14212b;--ink:#14212b;--soft:#3f4f5b;--line:#8a99a5;--faint:#d3dae0;
+  --signal:#3cc3f5;--blue:#0b6fa4;--lie:#c8372d;--check:#f2b705}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);text-align:center;font:20px/1.5 "Segoe UI",Tahoma,sans-serif}
+.wrap{max-width:1240px;margin:auto;padding:0 20px}
+header{background:var(--steel);color:#fff}
+header .wrap{display:flex;gap:18px;align-items:center;padding-top:18px;padding-bottom:14px;text-align:left}
+header img{flex:none}
+h1{margin:0;font-size:36px;line-height:1.15}
+header p{margin:4px 0 0;font-size:20px;color:#cfdbe4}
+#pulse{display:block;width:100%;height:46px;background:var(--deep)}
+h2{margin:0;font-size:26px}
+section{background:#fff;border-radius:6px;padding:22px;margin-top:20px}
+section>p{margin:2px 0 16px;color:var(--soft)}
+.two{display:grid;grid-template-columns:5fr 7fr;gap:20px}
+#room{display:flex;flex-direction:column}
+#roomState{font-size:28px;font-weight:700;padding:12px;border-radius:4px;background:#e4eef5;color:#0a5880}
+#roomState.bad{background:#fae0de;color:#a92820}
+#readings{flex:1;display:grid;align-content:space-evenly;gap:12px;margin-top:10px}
+.reading{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:22px;align-items:baseline}
+.reading b{font-size:26px;font-variant-numeric:tabular-nums}
+.bar{grid-column:1/-1;position:relative;height:12px;border-radius:6px;background:var(--faint)}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--blue)}
+.bar.over i{background:var(--lie)}
+.bar s{position:absolute;top:-5px;width:4px;height:22px;background:var(--lie)}
+#room .hint{margin:12px 0 0;font-size:18px}
+#finder{background:var(--steel);color:#fff;border-bottom:8px solid var(--c);--c:var(--signal)}
+#finder>p{color:#cfdbe4}
+#finder.sensor{--c:#ff7a6e}#finder.unsure,#finder.machine{--c:var(--check)}
+#verdict{font-size:32px;font-weight:700;line-height:1.2;color:var(--c)}
+#why{min-height:60px;max-width:60ch;margin:8px auto 0;font-size:21px}
+#todo{margin:6px auto 0;min-height:30px;font-weight:700}
+#finder #sanad{margin:6px auto 0;min-height:30px;color:#cfdbe4}
+#line{display:block;width:100%;max-width:680px;margin:10px auto 0}
+#line text{fill:#fff;font-size:22px}
+#line .value{font-size:24px;font-weight:700;text-anchor:end}
+#line .end{fill:#cfdbe4;font-size:19px;text-anchor:middle}
+#line .mid{fill:var(--signal);font-size:20px;font-weight:600;text-anchor:middle}
+.rule{stroke:#35505f;stroke-width:1.5}
+.band{fill:var(--signal);opacity:.13}
+.center{stroke:var(--signal);stroke-width:4}
+.away{stroke:var(--signal);stroke-width:4;stroke-dasharray:3 10;stroke-linecap:round;visibility:hidden}
+.dot{fill:#fff;stroke:var(--signal);stroke-width:6;transition:cx .35s linear}
+.row.out .away{visibility:visible}
+.row.sensor .dot{fill:var(--lie);stroke:#ff9d94;r:20px}
+.row.sensor .away{stroke:#ff7a6e}
+#line .row.sensor text{fill:#ff9d94;font-weight:700}
+.row.unsure .dot,.row.machine.out .dot{fill:var(--check);stroke:#ffe08a}
+.row.unsure .dot{r:20px}
+.row.unsure .away,.row.machine .away{stroke:var(--check)}
+#line .row.unsure text{fill:var(--check);font-weight:700}
+@media(prefers-reduced-motion:reduce){.dot{transition:none}}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 28px}
+.controls>div{display:grid;gap:12px;align-content:start}
+.controls+.controls{margin-top:22px;padding-top:20px;border-top:2px solid var(--bg);align-items:end}
+h3{margin:0;font-size:22px}
+label{display:grid;gap:4px;font-weight:600;font-size:18px}
+select,button{font:inherit;width:100%;padding:11px 14px;border-radius:4px;text-align:center}
+select{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:400;font-size:20px}
+button{border:0;cursor:pointer;font-weight:600;background:var(--steel);color:#fff}
+button:hover{background:#2c475b}
+button.attack{background:var(--lie);font-size:23px;padding:16px}
+button.attack:hover{background:#a92820}
+button.repair{background:var(--signal);color:var(--ink)}
+button.repair:hover{background:#6fd4f8}
+button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button.plain:hover{background:#eef2f5}
+input[type=range]{width:100%;height:34px;accent-color:var(--blue)}
+:focus-visible{outline:3px solid #4aa3df;outline-offset:2px}
+#chart{display:block;width:100%;height:280px}
+.key{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:center;margin-bottom:10px}
+.key span::before{content:"";display:inline-block;width:30px;border-top:5px var(--s,solid) var(--k);margin-right:8px;vertical-align:5px}
+.pick{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0}
+.pick>*{width:auto}
+#offline{margin:0;background:var(--lie);color:#fff;padding:10px}
+.end{height:40px}
+@media(max-width:900px){.two,.controls{grid-template-columns:1fr}.two{gap:0}section{padding:18px 14px}h1{font-size:30px}header img{width:84px;height:84px}}
+</style>
+</head>
+<body>
+<p id="offline" role="alert" hidden>The app is not running. Start it with: uvicorn main:app</p>
+<header><div class="wrap">
+  <img src="/logo.svg" alt="Thiqa ثقة" width="116" height="116">
+  <div><h1>Sensor lie detector</h1><p>Six sensors watch one pump. When one of them lies, the other five give it away.</p></div>
+</div>
+<canvas id="pulse" aria-hidden="true"></canvas></header>
+<div class="wrap">
+  <div class="two">
+    <section id="room">
+      <h2>What the control room sees</h2>
+      <p>An ordinary alarm looks at each reading alone.</p>
+      <div id="roomState" role="status"></div>
+      <div id="readings"></div>
+      <p class="hint">A red mark is an alarm limit.</p>
+    </section>
+    <section id="finder">
+      <h2>What Thiqa finds</h2>
+      <p>It asks every sensor about the others.</p>
+      <div role="status"><div id="verdict"></div><p id="why"></p><p id="todo"></p></div>
+      <p id="sanad" role="status"></p>
+      <svg id="line" viewBox="0 0 640 530" role="img" aria-label="Each sensor is a dot. It stays on the middle line while the others agree with it."></svg>
+    </section>
+  </div>
+
+  <section>
+    <h2>Try to fool it</h2>
+    <p>Everything here is a simulation. Nothing real is connected.</p>
+    <div class="controls">
+      <div>
+        <h3>Attack</h3>
+        <button class="attack" id="attack">Hide an overheating motor</button>
+        <div>Replays old temperature readings, stops the cooling and runs the pump at full speed.</div>
+      </div>
+      <div>
+        <h3>Break a sensor</h3>
+        <label>Sensor <select id="sensor"></select></label>
+        <label>Problem <select id="kind">
+          <option value="offset_low">Reads too low</option><option value="offset_high">Reads too high</option>
+          <option value="drift">Slowly drifts away</option><option value="stuck">Stuck on one value</option>
+          <option value="noisy">Jumps around</option><option value="replay">Repeats old readings</option>
+        </select></label>
+        <button id="breakSensor">Break this sensor</button>
+      </div>
+      <div>
+        <h3>Break the machine</h3>
+        <label>Problem <select id="machine">
+          <option value="worn_bearing">Worn bearing</option><option value="blocked_inlet">Blocked inlet</option>
+          <option value="blocked_cooling">Blocked cooling</option>
+        </select></label>
+        <button id="breakMachine">Break the machine</button>
+        <div>The sensors stay honest, so none of them should be blamed.</div>
+      </div>
+    </div>
+    <div class="controls">
+      <label>Pump speed <input type="range" id="speed" min="0.4" max="1" step="0.05"></label>
+      <label>Valve opening <input type="range" id="valve" min="0.3" max="1" step="0.05"></label>
+      <button id="reset" class="repair">Repair everything</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>The evidence</h2>
+    <div class="pick">
+      <select id="chartSensor" aria-label="Sensor in the chart"></select>
+      <button id="truth" class="plain" aria-pressed="false">Show the truth</button>
+    </div>
+    <div class="key"><span style="--k:var(--ink)">What the sensor says</span><span style="--k:var(--blue);--s:dashed">What the others say it should be</span><span id="truthKey" style="--k:var(--lie);--s:dotted" hidden>The truth, known only in a simulation</span></div>
+    <canvas id="chart" role="img" aria-label="The sensor's readings over the last two minutes"></canvas>
+  </section>
+  <div class="end"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const names = {speed: "Speed", flow: "Flow", pressure: "Pressure", current: "Current", temperature: "Temperature", vibration: "Vibration"};
+const digits = {speed: 0, flow: 1, pressure: 2, current: 1, temperature: 1, vibration: 2};
+const full = {speed: 3200, flow: 110, pressure: 6, current: 50, temperature: 110, vibration: 6};  // the end of each bar
+const limits = {current: 45, temperature: 95, vibration: 5};  // the ordinary alarms
+let state, showTruth = false, picked = "temperature", lastSensor = null;
+
+function svg(tag, attrs, parent, text = "") {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+
+// --- Parts that are made once ---
+const all = Object.keys(names), rows = {}, cells = {};
+const MIDDLE = 320, LIMIT = 52;  // LIMIT: how wide normal is on each side of the line
+svg("text", {x: MIDDLE, y: 20, class: "mid"}, $("line"), "What the others expect");
+svg("text", {x: 158, y: 46, class: "end"}, $("line"), "Too low");
+svg("text", {x: 482, y: 46, class: "end"}, $("line"), "Too high");
+svg("rect", {x: MIDDLE - LIMIT, y: 34, width: 2 * LIMIT, height: 492, class: "band"}, $("line"));
+svg("path", {d: `M${MIDDLE} 34V526`, class: "center"}, $("line"));
+all.forEach((name, i) => {
+  const y = 93 + i * 78, group = svg("g", {class: "row"}, $("line"));
+  if (i) svg("path", {d: `M0 ${y - 39}H640`, class: "rule"}, group);
+  svg("text", {x: 4, y: y + 8}, group, names[name]);
+  rows[name] = {group, away: svg("path", {class: "away"}, group), dot: svg("circle", {cx: MIDDLE, cy: y, r: 16, class: "dot"}, group),
+    value: svg("text", {x: 636, y: y + 8, class: "value"}, group), y};
+
+  const row = document.createElement("div");
+  row.className = "reading";
+  row.innerHTML = "<span></span><b></b><div class='bar'><i></i></div>";
+  row.firstChild.textContent = names[name];
+  const bar = row.lastChild;
+  if (limits[name]) {
+    const mark = document.createElement("s");
+    mark.style.left = 100 * limits[name] / full[name] + "%";
+    bar.append(mark);
+  }
+  $("readings").append(row);
+  cells[name] = {value: row.children[1], bar, fill: bar.firstChild};
+  for (const id of ["sensor", "chartSensor"]) $(id).add(new Option(names[name], name));
+});
+$("sensor").value = $("chartSensor").value = picked;
+
+const show = (name, value) => `${value.toFixed(digits[name])} ${state.units[name]}`;
+
+// --- Drawing ---
+function setText(node, text) { if (node.textContent !== text) node.textContent = text; }
+
+function draw() {
+  const now = state.history.at(-1), verdict = state.verdict;
+  const over = Object.keys(limits).filter(name => now.reported[name] > limits[name]);
+  setText($("roomState"), over.length ? "Alarm: " + over.map(n => names[n].toLowerCase()).join(", ") : "Everything is normal");
+  $("roomState").className = over.length ? "bad" : "";
+  $("finder").className = verdict.state;
+  const [title, why, todo] = state.words;
+  setText($("verdict"), title);
+  setText($("why"), why);
+  setText($("todo"), todo);
+  setText($("sanad"), verdict.state === "ok" ? "" : state.sanad);
+  for (const name of all) {
+    const cell = cells[name], value = now.reported[name];
+    setText(cell.value, show(name, value));
+    cell.fill.style.width = Math.max(0, Math.min(100, 100 * value / full[name])) + "%";
+    cell.bar.classList.toggle("over", value > (limits[name] ?? Infinity));
+    // Inside the limit the distance is exact. Past it the dot slows down, so it never leaves the picture.
+    const row = rows[name], far = state.distance[name], size = Math.abs(far);
+    const x = MIDDLE + Math.sign(far) * (size < 1 ? size * LIMIT : LIMIT + 108 * (1 - Math.exp((1 - size) / 2)));
+    setText(row.value, show(name, value));
+    row.dot.setAttribute("cx", x);
+    row.away.setAttribute("d", `M${x} ${row.y}H${MIDDLE}`);
+    row.group.setAttribute("class", "row " + (size > 1 ? "out " : "") + (verdict.state === "machine" ? "machine" : verdict.sensor === name ? verdict.state : ""));
+  }
+  if (verdict.sensor && verdict.sensor !== lastSensor) $("chartSensor").value = picked = verdict.sensor;
+  lastSensor = verdict.sensor;
+  for (const id of ["speed", "valve"]) if (document.activeElement !== $(id)) $(id).value = state[id];
+  chart();
+  pulse(verdict);
+}
+
+// The line under the header: how far the doubtful sensor is from what the others expect
+function pulse(verdict) {
+  const canvas = $("pulse"), w = canvas.width = canvas.clientWidth * devicePixelRatio, h = canvas.height = canvas.clientHeight * devicePixelRatio;
+  const c = canvas.getContext("2d"), name = verdict.sensor || "vibration", count = state.history.length;
+  c.strokeStyle = {ok: "#3cc3f5", sensor: "#ff7a6e"}[verdict.state] || "#f2b705";
+  c.lineWidth = 2.5 * devicePixelRatio;
+  c.lineJoin = "round";
+  c.beginPath();
+  state.history.forEach((point, i) => {
+    const off = (point.reported[name] - point.expected[name]) / full[name] * 5;
+    c.lineTo(i * w / (count - 1), h / 2 - Math.max(-0.8, Math.min(0.8, off)) * h / 2);
+  });
+  c.stroke();
+}
+
+function chart() {
+  const canvas = $("chart"), scale = devicePixelRatio, w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * scale; canvas.height = h * scale;
+  const c = canvas.getContext("2d");
+  c.scale(scale, scale);
+  const css = getComputedStyle(document.documentElement), color = name => css.getPropertyValue(name).trim();
+  const lines = [["expected", "--blue", [12, 8]], ["reported", "--ink", []]];
+  if (showTruth) lines.push(["true", "--lie", [3, 6]]);
+  const values = lines.flatMap(([key]) => state.history.map(point => point[key][picked]));
+  let low = Math.min(...values), high = Math.max(...values);
+  const space = Math.max((high - low) * 0.12, Math.abs(high) * 0.03);
+  low -= space; high += space;
+  const left = 90, x = i => left + i * (w - left - 10) / 119, y = v => h - 14 - (v - low) / (high - low) * (h - 28);
+  c.font = `18px ${getComputedStyle(document.body).fontFamily}`;
+  c.textAlign = "right"; c.textBaseline = "middle";
+  for (let i = 0; i < 4; i++) {
+    const v = low + (high - low) * (i + 0.5) / 4;
+    c.strokeStyle = color("--faint"); c.lineWidth = 1; c.beginPath(); c.moveTo(left, y(v)); c.lineTo(w - 10, y(v)); c.stroke();
+    c.fillStyle = color("--soft"); c.fillText(v.toFixed(digits[picked]), left - 10, y(v));
+  }
+  for (const [key, ink, dash] of lines) {
+    c.strokeStyle = color(ink); c.lineWidth = 3.5; c.setLineDash(dash); c.beginPath();
+    state.history.forEach((point, i) => c.lineTo(x(i + 120 - state.history.length), y(point[key][picked])));
+    c.stroke();
+  }
+}
+
+// --- Talking to the app ---
+async function refresh() {
+  try {
+    state = await (await fetch("/state")).json();
+    $("offline").hidden = true;
+    draw();
+  } catch { $("offline").hidden = false; }
+}
+async function post(url, body) {
+  try { await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})}); } catch {}
+  refresh();
+}
+$("attack").onclick = () => post("/attack");
+$("breakSensor").onclick = () => post("/break-sensor", {sensor: $("sensor").value, kind: $("kind").value});
+$("breakMachine").onclick = () => post("/break-machine", {kind: $("machine").value});
+$("reset").onclick = () => post("/reset");
+for (const id of ["speed", "valve"]) $(id).oninput = () => post("/controls", {speed: +$("speed").value, valve: +$("valve").value});
+$("chartSensor").onchange = () => { picked = $("chartSensor").value; chart(); };
+$("truth").onclick = () => {
+  showTruth = !showTruth;
+  $("truth").textContent = showTruth ? "Hide the truth" : "Show the truth";
+  $("truth").setAttribute("aria-pressed", showTruth);
+  $("truthKey").hidden = !showTruth;
+  chart();
+};
+(async function loop() { await refresh(); setTimeout(loop, 400); })();
+</script>
+</body>
+</html>
