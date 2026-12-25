@@ -8,7 +8,7 @@ A pump has six sensors. If one of them breaks, or someone replays old readings t
 
 ![An attack that the ordinary alarm misses and Thiqa finds](screenshot.png)
 
-Everything here is a simulation. This was built with AI assistance.
+Everything here is a simulation.
 
 ## Requirements
 
