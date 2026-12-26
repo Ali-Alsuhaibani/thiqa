@@ -18,6 +18,57 @@ header .wrap{display:flex;gap:18px;align-items:center;padding-top:18px;padding-b
 header img{flex:none}
 h1{margin:0;font-size:36px;line-height:1.15}
 header p{margin:4px 0 0;font-size:20px;color:#cfdbe4}
+#who{margin-left:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
+#who>*{width:auto}
+a.button{display:inline-block;padding:11px 14px;border-radius:4px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;text-decoration:none}
+a.button:hover{background:#eef2f5}
+#machines{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:14px}
+#machines>*{flex:0 1 285px}
+.machine{display:grid;gap:2px;align-content:start;background:#fff;color:var(--ink);border:1px solid var(--line);border-top:8px solid var(--c);--c:var(--line);font-weight:400;padding:12px}
+.machine:hover{background:#f2f6f9}
+.machine[aria-pressed=true]{background:#e4eef5;border-color:var(--blue);border-top-color:var(--c);box-shadow:0 0 0 2px var(--blue)}
+.machine b{font-size:24px;overflow-wrap:anywhere}
+.machine small{font-size:18px;color:var(--soft)}
+.machine span{font-weight:700;overflow-wrap:anywhere}
+.machine.ok{--c:var(--blue)}.machine.ok span{color:#0a5880}
+.machine.sensor{--c:var(--lie)}.machine.sensor span{color:#a92820}
+.machine.unsure,.machine.machine-fault{--c:var(--check)}.machine.unsure span,.machine.machine-fault span{color:#7a5600}
+#add{margin-top:18px;width:auto;background:var(--signal);color:var(--ink)}
+#add:hover{background:#6fd4f8}
+#title{margin:30px 0 0;font-size:32px;overflow-wrap:anywhere}
+#place{margin:0;color:var(--soft)}
+progress{width:min(560px,100%);height:26px;accent-color:var(--blue)}
+summary{cursor:pointer;font-size:24px;font-weight:700;padding:4px}
+details[open]>summary{margin-bottom:14px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:18px}
+.steps>div{display:grid;gap:12px;align-content:start}
+pre{direction:ltr;text-align:left;margin:0;background:var(--deep);color:#fff;padding:14px;border-radius:4px;overflow:auto;font:17px/1.5 Consolas,monospace}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:16px}
+.actions>*{width:auto}
+#testing{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:center;background:#fdf3cf;border:2px solid var(--check);padding:14px 20px}
+#testing b,#testing span{display:block}
+#testing b{font-size:22px}
+#testing button{width:auto}
+#ownTest .controls{align-items:end}
+button:disabled{background:var(--faint);color:var(--soft);cursor:default}
+button.danger{background:#fff;color:#a92820;border:1px solid var(--lie)}
+button.danger:hover{background:#fae0de}
+input{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:4px;text-align:center;font-weight:400}
+input[type=file]{padding:8px}
+.error{color:#a92820;font-weight:600;margin:0}
+.error:empty{display:none}
+dialog{width:min(1040px,calc(100% - 24px));max-height:calc(100% - 24px);border:0;border-radius:6px;padding:26px;color:var(--ink);text-align:center}
+dialog::backdrop{background:#14212bb3}
+dialog p{margin:6px 0 14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.sensorRow{display:grid;grid-template-columns:2.2fr 1fr 1.7fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:10px}
+.sensorRow label{font-size:17px}
+.sensorRow+.sensorRow label span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sensorRow button{width:auto}
+#notice{font-size:19px}
+#abilities{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 22px;padding:0;list-style:none}
+#abilities li{flex:0 1 210px;border:1px solid var(--faint);border-radius:4px;padding:10px}
+#abilities b{display:block;font-size:22px}
 #pulse{display:block;width:100%;height:46px;background:var(--deep)}
 h2{margin:0;font-size:26px}
 section{background:#fff;border-radius:6px;padding:22px;margin-top:20px}
@@ -34,6 +85,7 @@ section>p{margin:2px 0 16px;color:var(--soft)}
 .bar.over i{background:var(--lie)}
 .bar s{position:absolute;top:-5px;width:4px;height:22px;background:var(--lie)}
 #room .hint{margin:12px 0 0;font-size:18px}
+#room.old,#finder.old{opacity:.6}
 #finder{background:var(--steel);color:#fff;border-bottom:8px solid var(--c);--c:var(--signal)}
 #finder>p{color:#cfdbe4}
 #finder.sensor{--c:#ff7a6e}#finder.unsure,#finder.machine{--c:var(--check)}
@@ -84,18 +136,52 @@ input[type=range]{width:100%;height:34px;accent-color:var(--blue)}
 .pick>*{width:auto}
 #offline{margin:0;background:var(--lie);color:#fff;padding:10px}
 .end{height:40px}
-@media(max-width:900px){.two,.controls{grid-template-columns:1fr}.two{gap:0}section{padding:18px 14px}h1{font-size:30px}header img{width:84px;height:84px}}
+@media(max-width:900px){.two,.controls,.steps,.pair{grid-template-columns:1fr}.sensorRow{grid-template-columns:1fr 1fr;border-bottom:2px solid var(--bg);padding-bottom:14px}.sensorRow+.sensorRow label span{position:static;width:auto;height:auto;clip-path:none}header .wrap{flex-wrap:wrap}#who{margin-left:0;justify-content:flex-start}.two{gap:0}section{padding:18px 14px}h1{font-size:30px}header img{width:84px;height:84px}}
 </style>
 </head>
 <body>
 <p id="offline" role="alert" hidden>The app is not running. Start it with: uvicorn main:app</p>
 <header><div class="wrap">
   <img src="/logo.svg" alt="Thiqa ثقة" width="116" height="116">
-  <div><h1>Sensor lie detector</h1><p>Six sensors watch one pump. When one of them lies, the other five give it away.</p></div>
+  <div><h1>Sensor lie detector</h1><p>When one sensor lies, the others give it away.</p></div>
+  <div id="who"><span id="user"></span><a class="button" id="sanadLink" href="#">Open Sanad</a><button class="plain" id="logout">Log out</button></div>
 </div>
 <canvas id="pulse" aria-hidden="true"></canvas></header>
 <div class="wrap">
-  <div class="two">
+  <section>
+    <h2>Machines</h2>
+    <div id="machines"></div>
+    <button id="add" hidden>Add a machine</button>
+  </section>
+
+  <h2 id="title"></h2>
+  <p id="place"></p>
+
+  <section id="learning" hidden>
+    <h2>Thiqa is learning this machine</h2>
+    <p>Run the machine as usual, at all its normal speeds and loads. It must be healthy while Thiqa learns.</p>
+    <progress id="progress" max="1"></progress>
+    <p id="progressText" role="status"></p>
+    <p class="error" id="learnError" role="alert"></p>
+    <div id="fileBox">
+      <h3>Already have old readings?</h3>
+      <p id="fileHelp"></p>
+      <div class="actions"><input type="file" id="file" accept=".csv,text/csv" aria-label="CSV file"><button id="sendFile">Learn from this file</button></div>
+      <p class="error" id="fileError" role="alert"></p>
+    </div>
+  </section>
+
+  <section id="waiting" hidden>
+    <h2>Ready</h2>
+    <p>Thiqa has learned this machine and is waiting for its readings.</p>
+  </section>
+
+  <section id="testing" role="status" hidden>
+    <div><b id="testingTitle"></b><span>The real readings are still watched. If they show a problem, the test ends.</span></div>
+    <button class="plain" id="stopTest">Stop the test</button>
+  </section>
+
+  <div class="two" id="watch">
     <section id="room">
       <h2>What the control room sees</h2>
       <p>An ordinary alarm looks at each reading alone.</p>
@@ -112,9 +198,18 @@ input[type=range]{width:100%;height:34px;accent-color:var(--blue)}
     </section>
   </div>
 
-  <section>
-    <h2>Try to fool it</h2>
-    <p>Everything here is a simulation. Nothing real is connected.</p>
+  <section id="evidence">
+    <h2>The evidence</h2>
+    <div class="pick">
+      <select id="chartSensor" aria-label="Sensor in the chart"></select>
+      <button id="truth" class="plain" aria-pressed="false">Show the truth</button>
+    </div>
+    <div class="key"><span style="--k:var(--ink)">What the sensor says</span><span style="--k:var(--blue);--s:dashed">What the others say it should be</span><span id="truthKey" style="--k:var(--lie);--s:dotted" hidden>The truth, known only in a simulation</span></div>
+    <canvas id="chart" role="img" aria-label="The sensor's readings over the last two minutes"></canvas>
+  </section>
+  <section id="test" hidden><details>
+    <summary>Test Thiqa on this pump</summary>
+    <p>This pump is a simulation. Break it, and see what Thiqa says.</p>
     <div class="controls">
       <div>
         <h3>Attack</h3>
@@ -146,26 +241,76 @@ input[type=range]{width:100%;height:34px;accent-color:var(--blue)}
       <label>Valve opening <input type="range" id="valve" min="0.3" max="1" step="0.05"></label>
       <button id="reset" class="repair">Repair everything</button>
     </div>
-  </section>
+  </details></section>
 
-  <section>
-    <h2>The evidence</h2>
-    <div class="pick">
-      <select id="chartSensor" aria-label="Sensor in the chart"></select>
-      <button id="truth" class="plain" aria-pressed="false">Show the truth</button>
+  <section id="ownTest" hidden><details>
+    <summary>Test Thiqa on this machine</summary>
+    <p>Thiqa changes the readings of one sensor on this page only, to see if it finds the lie. The machine is not touched, and nothing is sent to Sanad.</p>
+    <div class="controls">
+      <label>Sensor <select id="testSensor"></select></label>
+      <label>Problem <select id="testKind"></select></label>
+      <label id="sizeLabel"><span id="sizeText">Wrong by</span> <input id="testSize" inputmode="decimal" autocomplete="off"></label>
     </div>
-    <div class="key"><span style="--k:var(--ink)">What the sensor says</span><span style="--k:var(--blue);--s:dashed">What the others say it should be</span><span id="truthKey" style="--k:var(--lie);--s:dotted" hidden>The truth, known only in a simulation</span></div>
-    <canvas id="chart" role="img" aria-label="The sensor's readings over the last two minutes"></canvas>
-  </section>
+    <p class="error" id="testError" role="alert"></p>
+    <div class="actions"><button id="startTest">Start the test</button></div>
+  </details></section>
+
+  <section id="settings" hidden><details>
+    <summary>Connection and settings</summary>
+    <p id="addedBy"></p>
+    <div id="abilityBox"><h3>How large an error can Thiqa notice?</h3><p>If one sensor alone is wrong by more than about this much, Thiqa notices.</p><ul id="abilities"></ul></div>
+    <h3>How the machine sends its readings</h3>
+    <p>Send all the sensors together, once a second. Use the key you got when the machine was added.</p>
+    <pre id="sample"></pre>
+    <div class="actions" id="manage">
+      <button class="plain" id="newKey">Make a new key</button>
+      <button class="plain" id="learnAgain">Learn again</button>
+      <button class="danger" id="remove">Remove this machine</button>
+    </div>
+  </details></section>
+
   <div class="end"></div>
 </div>
+
+<dialog id="addDialog" aria-labelledby="addTitle">
+  <h2 id="addTitle">Add a machine</h2>
+  <p>Choose sensors that depend on each other, such as speed, current and temperature. Thiqa compares them, so it needs 3 to 12.</p>
+  <form id="addForm">
+    <div class="pair">
+      <label>Machine name <input name="name" maxlength="100" dir="auto" required></label>
+      <label>Location <input name="location" maxlength="100" dir="auto" placeholder="Optional"></label>
+    </div>
+    <div id="sensorRows"></div>
+    <p id="notice">A reading on the dangerous side is treated as a warning, never as a lie. The alarms are optional, and are the ones your control room uses.</p>
+    <p class="error" id="addError" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="plain" id="addSensor">Add a sensor</button>
+      <button type="button" class="plain" id="example">Use the example</button>
+      <button type="button" class="plain" id="cancelAdd">Cancel</button>
+      <button>Add this machine</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="keyDialog" aria-labelledby="keyTitle">
+  <h2 id="keyTitle">The key of this machine</h2>
+  <p>Copy it now. Thiqa does not store it, so it cannot be shown again. Anyone who has it can send readings as this machine.</p>
+  <pre id="key"></pre>
+  <div class="actions"><button id="copyKey">Copy the key</button><button class="plain" id="closeKey">Close</button></div>
+</dialog>
 <script>
 const $ = id => document.getElementById(id);
-const names = {speed: "Speed", flow: "Flow", pressure: "Pressure", current: "Current", temperature: "Temperature", vibration: "Vibration"};
-const digits = {speed: 0, flow: 1, pressure: 2, current: 1, temperature: 1, vibration: 2};
-const full = {speed: 3200, flow: 110, pressure: 6, current: 50, temperature: 110, vibration: 6};  // the end of each bar
-const limits = {current: 45, temperature: 95, vibration: 5};  // the ordinary alarms
-let state, showTruth = false, picked = "temperature", lastSensor = null;
+const MIDDLE = 372, LIMIT = 48;  // LIMIT: how wide normal is on each side of the line
+let me, state, machines = [], selected = 0, builtFor = "", rows = {}, cells = {};
+let testError = "", showTruth = false, picked = "", lastSensor = null;
+
+function el(tag, text, parent, className = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;  // what people type never runs as HTML
+  if (className) node.className = className;
+  parent.append(node);
+  return node;
+}
 
 function svg(tag, attrs, parent, text = "") {
   const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -175,69 +320,172 @@ function svg(tag, attrs, parent, text = "") {
   return node;
 }
 
-// --- Parts that are made once ---
-const all = Object.keys(names), rows = {}, cells = {};
-const MIDDLE = 320, LIMIT = 52;  // LIMIT: how wide normal is on each side of the line
-svg("text", {x: MIDDLE, y: 20, class: "mid"}, $("line"), "What the others expect");
-svg("text", {x: 158, y: 46, class: "end"}, $("line"), "Too low");
-svg("text", {x: 482, y: 46, class: "end"}, $("line"), "Too high");
-svg("rect", {x: MIDDLE - LIMIT, y: 34, width: 2 * LIMIT, height: 492, class: "band"}, $("line"));
-svg("path", {d: `M${MIDDLE} 34V526`, class: "center"}, $("line"));
-all.forEach((name, i) => {
-  const y = 93 + i * 78, group = svg("g", {class: "row"}, $("line"));
-  if (i) svg("path", {d: `M0 ${y - 39}H640`, class: "rule"}, group);
-  svg("text", {x: 4, y: y + 8}, group, names[name]);
-  rows[name] = {group, away: svg("path", {class: "away"}, group), dot: svg("circle", {cx: MIDDLE, cy: y, r: 16, class: "dot"}, group),
-    value: svg("text", {x: 636, y: y + 8, class: "value"}, group), y};
+function setText(node, text) { if (node.textContent !== text) node.textContent = text; }
+const isManager = () => ["engineer", "supervisor"].includes(me.role);
+const show = (sensor, value) => `${value.toFixed(sensor.digits)} ${sensor.unit}`.trim();
 
-  const row = document.createElement("div");
-  row.className = "reading";
-  row.innerHTML = "<span></span><b></b><div class='bar'><i></i></div>";
-  row.firstChild.textContent = names[name];
-  const bar = row.lastChild;
-  if (limits[name]) {
-    const mark = document.createElement("s");
-    mark.style.left = 100 * limits[name] / full[name] + "%";
-    bar.append(mark);
-  }
-  $("readings").append(row);
-  cells[name] = {value: row.children[1], bar, fill: bar.firstChild};
-  for (const id of ["sensor", "chartSensor"]) $(id).add(new Option(names[name], name));
-});
-$("sensor").value = $("chartSensor").value = picked;
+// Number fields show Arabic digits on some computers, so these are text fields. Both kinds of digits work.
+function readNumber(node) {
+  const text = node.value.trim().replace(/[٠-٩]/g, digit => "٠١٢٣٤٥٦٧٨٩".indexOf(digit)).replace(/[٫,]/, ".");
+  if (text !== "" && !Number.isFinite(Number(text))) throw new Error(`${node.value} is not a number.`);
+  return text === "" ? null : Number(text);
+}
 
-const show = (name, value) => `${value.toFixed(digits[name])} ${state.units[name]}`;
+// --- Talking to the app ---
+async function api(url, method = "GET", body, type = "application/json") {
+  const res = await fetch(url, {method, headers: body === undefined ? {} : {"Content-Type": type},
+    body: body === undefined ? undefined : type === "application/json" ? JSON.stringify(body) : body});
+  if (res.status === 401) { location.href = "/login"; throw new Error("Please log in"); }
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) return data;
+  const detail = data.detail, first = Array.isArray(detail) && detail[0];
+  const error = new Error(typeof detail === "string" ? detail : first ? first.msg.replace("Value error, ", "") : "This did not work. Try again.");
+  error.answered = true;
+  error.status = res.status;
+  throw error;
+}
+
+// --- The list of machines ---
+function drawMachines() {
+  const box = $("machines");
+  while (box.children.length > machines.length) box.lastChild.remove();
+  machines.forEach((m, i) => {
+    let card = box.children[i];
+    if (!card) {
+      card = el("button", "", box);
+      for (const tag of ["b", "small", "span"]) el(tag, "", card).dir = "auto";
+    }
+    card.className = "machine " + (m.status === "machine" ? "machine-fault" : m.status);
+    card.setAttribute("aria-pressed", m.id === selected);
+    card.onclick = () => choose(m.id);
+    setText(card.children[0], m.name);
+    setText(card.children[1], [m.location, m.simulated && "Simulation"].filter(Boolean).join(", ") || "No location");
+    setText(card.children[2], m.title);
+  });
+}
+
+function choose(id) {
+  selected = id;
+  testError = "";
+  lastSensor = null;
+  drawMachines();
+  refresh();
+}
+
+// --- Parts that are made once for each machine ---
+function build() {
+  picked = (state.sensors.find(s => s.name === "Temperature") || state.sensors[0]).name;
+  rows = {}; cells = {};
+  for (const id of ["line", "readings", "chartSensor", "abilities"]) $(id).replaceChildren();
+  const height = 54 + 78 * state.sensors.length;
+  $("line").setAttribute("viewBox", `0 0 700 ${height + 8}`);
+  svg("text", {x: MIDDLE, y: 20, class: "mid"}, $("line"), "What the others expect");
+  svg("text", {x: MIDDLE - 158, y: 46, class: "end"}, $("line"), "Too low");
+  svg("text", {x: MIDDLE + 158, y: 46, class: "end"}, $("line"), "Too high");
+  svg("rect", {x: MIDDLE - LIMIT, y: 34, width: 2 * LIMIT, height: height - 34, class: "band"}, $("line"));
+  svg("path", {d: `M${MIDDLE} 34V${height}`, class: "center"}, $("line"));
+  state.sensors.forEach((sensor, i) => {
+    const {name} = sensor, y = 93 + i * 78, group = svg("g", {class: "row"}, $("line"));
+    if (i) svg("path", {d: `M0 ${y - 39}H700`, class: "rule"}, group);
+    svg("title", {}, group, name);
+    svg("text", {x: 4, y: y + 8}, group, name.length > 17 ? name.slice(0, 16) + "…" : name);
+    rows[name] = {group, away: svg("path", {class: "away"}, group), dot: svg("circle", {cx: MIDDLE, cy: y, r: 16, class: "dot"}, group),
+      value: svg("text", {x: 696, y: y + 8, class: "value"}, group), y};
+
+    const row = el("div", "", $("readings"), "reading");
+    el("span", name, row).dir = "auto";
+    const value = el("b", "", row), bar = el("div", "", row, "bar"), fill = el("i", "", bar);
+    for (const limit of [sensor.low_limit, sensor.high_limit]) {
+      if (limit !== null && limit >= 0 && limit <= sensor.full) el("s", "", bar).style.left = 100 * limit / sensor.full + "%";
+    }
+    cells[name] = {value, bar, fill};
+    $("chartSensor").add(new Option(name, name));
+    if (name in state.error_noticed) {
+      const item = el("li", "", $("abilities"));
+      el("span", name, item).dir = "auto";
+      el("b", show(sensor, state.error_noticed[name]), item);
+    }
+  });
+  $("chartSensor").value = picked;
+  $("testSensor").replaceChildren(...state.sensors.map(s => new Option(s.name, s.name)));
+  $("testSensor").value = state.sensors.at(-1).name;
+  suggestSize();
+  document.querySelector("#room .hint").hidden = !state.sensors.some(s => s.low_limit !== null || s.high_limit !== null);
+  $("sample").textContent = `import requests
+
+requests.post("${location.origin}/readings",
+    headers={"X-Machine-Key": "the key"},
+    json={"readings": [{
+${state.sensors.map(s => `        ${JSON.stringify(s.name)}: 0.0,`).join("\n")}
+    }]})`;
+}
 
 // --- Drawing ---
-function setText(node, text) { if (node.textContent !== text) node.textContent = text; }
-
 function draw() {
-  const now = state.history.at(-1), verdict = state.verdict;
-  const over = Object.keys(limits).filter(name => now.reported[name] > limits[name]);
-  setText($("roomState"), over.length ? "Alarm: " + over.map(n => names[n].toLowerCase()).join(", ") : "Everything is normal");
-  $("roomState").className = over.length ? "bad" : "";
-  $("finder").className = verdict.state;
-  const [title, why, todo] = state.words;
+  const {status, simulated} = state;
+  const key = [state.id, status === "learning", state.sensors.map(s => [s.name, s.digits, s.full])].join();
+  if (key !== builtFor) { build(); builtFor = key; }
+  setText($("title"), state.name);
+  setText($("place"), [state.location, simulated && "Simulation"].filter(Boolean).join(", "));
+  const live = state.history.length > 0;
+  $("learning").hidden = status !== "learning";
+  $("waiting").hidden = status !== "waiting";
+  $("watch").hidden = $("evidence").hidden = !live;
+  $("test").hidden = !simulated || !isManager();
+  $("settings").hidden = simulated;
+  $("ownTest").hidden = simulated || !live || !isManager();
+  // This page is read from the disk each time, but the app only when it starts
+  const cannotTest = state.cannot_test ?? "Thiqa was updated, but it is still running the old version. Stop it with Ctrl+C, then start it again.";
+  $("startTest").disabled = Boolean(cannotTest);
+  setText($("testError"), cannotTest || testError);
+  $("testing").hidden = !state.test;
+  $("stopTest").hidden = !isManager();
+  if (state.test) setText($("testingTitle"), `Test by ${state.test.user}: Thiqa is changing the ${state.test.sensor} readings`);
+  const hasTruth = simulated || Boolean(state.test);
+  setText($("truthKey"), simulated ? "The truth, known only in a simulation" : "What the machine really sent");
+  $("manage").hidden = $("fileBox").hidden = !isManager();
+  $("abilityBox").hidden = status === "learning";
+  $("truth").hidden = !hasTruth;
+  $("truthKey").hidden = !hasTruth || !showTruth;
+  setText($("addedBy"), "Added by " + state.added_by + ".");
+  if (status === "learning") {
+    $("progress").value = state.learned / state.needed;
+    setText($("progressText"), state.learned ? `${state.learned} of ${state.needed} readings` : "No readings yet. The machine sends them with its key.");
+    setText($("learnError"), state.problem);
+    setText($("fileHelp"), `Send a CSV file of at least ${state.file_needs} readings from a healthy machine, one line a second. The first line has the sensor names: ${state.sensors.map(s => s.name).join(", ")}`);
+  }
+  if (live) drawReadings();
+  else $("pulse").width = $("pulse").width;
+}
+
+function drawReadings() {
+  const now = state.history.at(-1), verdict = state.verdict, old = state.status === "no_signal";
+  const over = state.sensors.filter(s => now.reported[s.name] > (s.high_limit ?? Infinity) || now.reported[s.name] < (s.low_limit ?? -Infinity)).map(s => s.name);
+  setText($("roomState"), old ? "No signal" : over.length ? "Alarm: " + over.join(", ") : "Everything is normal");
+  $("roomState").className = over.length || old ? "bad" : "";
+  $("room").className = old ? "old" : "";
+  $("finder").className = old ? "old" : verdict.state;
+  const [title, why, todo] = old ? ["No signal", "The machine stopped sending readings. These are the last ones.", ""] : state.words;
   setText($("verdict"), title);
   setText($("why"), why);
   setText($("todo"), todo);
-  setText($("sanad"), verdict.state === "ok" ? "" : state.sanad);
-  for (const name of all) {
-    const cell = cells[name], value = now.reported[name];
-    setText(cell.value, show(name, value));
-    cell.fill.style.width = Math.max(0, Math.min(100, 100 * value / full[name])) + "%";
-    cell.bar.classList.toggle("over", value > (limits[name] ?? Infinity));
+  setText($("sanad"), ["ok", "starting"].includes(verdict.state) || old ? "" : state.sanad);
+  for (const sensor of state.sensors) {
+    const {name} = sensor, cell = cells[name], value = now.reported[name];
+    setText(cell.value, show(sensor, value));
+    cell.fill.style.width = Math.max(0, Math.min(100, 100 * value / sensor.full)) + "%";
+    cell.bar.classList.toggle("over", over.includes(name));
     // Inside the limit the distance is exact. Past it the dot slows down, so it never leaves the picture.
-    const row = rows[name], far = state.distance[name], size = Math.abs(far);
-    const x = MIDDLE + Math.sign(far) * (size < 1 ? size * LIMIT : LIMIT + 108 * (1 - Math.exp((1 - size) / 2)));
-    setText(row.value, show(name, value));
+    const row = rows[name], far = verdict.distance[name], size = Math.abs(far);
+    const x = MIDDLE + Math.sign(far) * (size < 1 ? size * LIMIT : LIMIT + 100 * (1 - Math.exp((1 - size) / 2)));
+    setText(row.value, show(sensor, value));
     row.dot.setAttribute("cx", x);
     row.away.setAttribute("d", `M${x} ${row.y}H${MIDDLE}`);
     row.group.setAttribute("class", "row " + (size > 1 ? "out " : "") + (verdict.state === "machine" ? "machine" : verdict.sensor === name ? verdict.state : ""));
   }
   if (verdict.sensor && verdict.sensor !== lastSensor) $("chartSensor").value = picked = verdict.sensor;
   lastSensor = verdict.sensor;
-  for (const id of ["speed", "valve"]) if (document.activeElement !== $(id)) $(id).value = state[id];
+  if (state.simulated) for (const id of ["speed", "valve"]) if (document.activeElement !== $(id)) $(id).value = state[id];
   chart();
   pulse(verdict);
 }
@@ -245,14 +493,15 @@ function draw() {
 // The line under the header: how far the doubtful sensor is from what the others expect
 function pulse(verdict) {
   const canvas = $("pulse"), w = canvas.width = canvas.clientWidth * devicePixelRatio, h = canvas.height = canvas.clientHeight * devicePixelRatio;
-  const c = canvas.getContext("2d"), name = verdict.sensor || "vibration", count = state.history.length;
-  c.strokeStyle = {ok: "#3cc3f5", sensor: "#ff7a6e"}[verdict.state] || "#f2b705";
+  const c = canvas.getContext("2d"), name = verdict.sensor || state.sensors.at(-1).name, count = state.history.length;
+  const {full} = state.sensors.find(s => s.name === name);
+  c.strokeStyle = {ok: "#3cc3f5", starting: "#3cc3f5", sensor: "#ff7a6e"}[verdict.state] || "#f2b705";
   c.lineWidth = 2.5 * devicePixelRatio;
   c.lineJoin = "round";
   c.beginPath();
   state.history.forEach((point, i) => {
-    const off = (point.reported[name] - point.expected[name]) / full[name] * 5;
-    c.lineTo(i * w / (count - 1), h / 2 - Math.max(-0.8, Math.min(0.8, off)) * h / 2);
+    const off = (point.reported[name] - point.expected[name]) / full * 5;
+    c.lineTo(i * w / Math.max(1, count - 1), h / 2 - Math.max(-0.8, Math.min(0.8, off)) * h / 2);
   });
   c.stroke();
 }
@@ -264,10 +513,10 @@ function chart() {
   c.scale(scale, scale);
   const css = getComputedStyle(document.documentElement), color = name => css.getPropertyValue(name).trim();
   const lines = [["expected", "--blue", [12, 8]], ["reported", "--ink", []]];
-  if (showTruth) lines.push(["true", "--lie", [3, 6]]);
+  if (showTruth && (state.simulated || state.test)) lines.push(["true", "--lie", [3, 6]]);
   const values = lines.flatMap(([key]) => state.history.map(point => point[key][picked]));
   let low = Math.min(...values), high = Math.max(...values);
-  const space = Math.max((high - low) * 0.12, Math.abs(high) * 0.03);
+  const space = Math.max((high - low) * 0.12, Math.abs(high) * 0.03, 0.001);
   low -= space; high += space;
   const left = 90, x = i => left + i * (w - left - 10) / 119, y = v => h - 14 - (v - low) / (high - low) * (h - 28);
   c.font = `18px ${getComputedStyle(document.body).fontFamily}`;
@@ -275,7 +524,7 @@ function chart() {
   for (let i = 0; i < 4; i++) {
     const v = low + (high - low) * (i + 0.5) / 4;
     c.strokeStyle = color("--faint"); c.lineWidth = 1; c.beginPath(); c.moveTo(left, y(v)); c.lineTo(w - 10, y(v)); c.stroke();
-    c.fillStyle = color("--soft"); c.fillText(v.toFixed(digits[picked]), left - 10, y(v));
+    c.fillStyle = color("--soft"); c.fillText(v.toFixed(state.sensors.find(s => s.name === picked).digits), left - 10, y(v));
   }
   for (const [key, ink, dash] of lines) {
     c.strokeStyle = color(ink); c.lineWidth = 3.5; c.setLineDash(dash); c.beginPath();
@@ -284,23 +533,38 @@ function chart() {
   }
 }
 
-// --- Talking to the app ---
+// --- Keeping the page up to date ---
+function problem(error) {
+  $("offline").textContent = error.answered ? error.message : "Thiqa is not running. Start it with: uvicorn main:app --port 8001";
+  $("offline").hidden = false;
+}
 async function refresh() {
+  const id = selected;
   try {
-    state = await (await fetch("/state")).json();
+    const [list, details] = await Promise.all([api("/machines"), api("/machines/" + id)]);
+    machines = list;
+    drawMachines();
+    if (id !== selected) return;  // another machine was chosen while waiting
+    state = details;
     $("offline").hidden = true;
     draw();
-  } catch { $("offline").hidden = false; }
+  } catch (error) {
+    if (error.status === 404) selected = 0;  // someone removed this machine
+    else problem(error);
+  }
 }
-async function post(url, body) {
-  try { await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})}); } catch {}
-  refresh();
+async function act(url, method = "POST", body = {}) {
+  try { return await api(url, method, body); } catch (error) { alert(error.message); } finally { refresh(); }
 }
-$("attack").onclick = () => post("/attack");
-$("breakSensor").onclick = () => post("/break-sensor", {sensor: $("sensor").value, kind: $("kind").value});
-$("breakMachine").onclick = () => post("/break-machine", {kind: $("machine").value});
-$("reset").onclick = () => post("/reset");
-for (const id of ["speed", "valve"]) $(id).oninput = () => post("/controls", {speed: +$("speed").value, valve: +$("valve").value});
+
+// --- Testing on the pump ---
+for (const name of ["Speed", "Flow", "Pressure", "Current", "Temperature", "Vibration"]) $("sensor").add(new Option(name, name.toLowerCase()));
+$("sensor").value = "temperature";
+$("attack").onclick = () => act("/test/attack");
+$("breakSensor").onclick = () => act("/test/break-sensor", "POST", {sensor: $("sensor").value, kind: $("kind").value});
+$("breakMachine").onclick = () => act("/test/break-machine", "POST", {kind: $("machine").value});
+$("reset").onclick = () => act("/test/repair");
+for (const id of ["speed", "valve"]) $(id).oninput = () => act("/test/controls", "POST", {speed: +$("speed").value, valve: +$("valve").value});
 $("chartSensor").onchange = () => { picked = $("chartSensor").value; chart(); };
 $("truth").onclick = () => {
   showTruth = !showTruth;
@@ -309,7 +573,138 @@ $("truth").onclick = () => {
   $("truthKey").hidden = !showTruth;
   chart();
 };
-(async function loop() { await refresh(); setTimeout(loop, 400); })();
+
+// --- Testing on a machine that people added ---
+$("testKind").append(...[...$("kind").options].map(option => option.cloneNode(true)));
+
+// Twice the smallest error Thiqa can notice. A smaller number shows what can pass.
+function suggestSize() {
+  const sensor = state.sensors.find(s => s.name === $("testSensor").value), least = state.error_noticed[sensor.name];
+  $("sizeLabel").hidden = !["offset_low", "offset_high", "drift"].includes($("testKind").value);
+  $("sizeText").textContent = "Wrong by" + (sensor.unit ? ` (${sensor.unit})` : "");
+  if (least) $("testSize").value = (2 * least).toFixed(sensor.digits);
+}
+$("testSensor").onchange = $("testKind").onchange = suggestSize;
+$("startTest").onclick = async () => {
+  testError = "";
+  try {
+    await api(`/machines/${selected}/test`, "POST", {sensor: $("testSensor").value, kind: $("testKind").value, size: readNumber($("testSize")) ?? 0});
+    $("title").scrollIntoView({behavior: "smooth"});
+  } catch (error) { testError = error.message; }
+  refresh();
+};
+$("stopTest").onclick = () => act(`/machines/${selected}/test`, "DELETE");
+
+// --- Adding a machine ---
+const EXAMPLE = [["Speed", "rpm", "none", "", ""], ["Air flow", "m³/min", "too_low", "", ""], ["Pressure", "bar", "too_high", "", "9"],
+  ["Current", "A", "too_high", "", "50"], ["Oil temperature", "°C", "too_high", "", "95"]];
+
+function addRow([name, unit, danger, low, high] = ["", "", "too_high", "", ""]) {
+  if ($("sensorRows").children.length >= 12) { $("addError").textContent = "A machine can have up to 12 sensors."; return; }
+  const row = el("div", "", $("sensorRows"), "sensorRow");
+  const field = (text, tag, key) => {
+    const label = el("label", "", row);
+    el("span", text, label);
+    const node = el(tag, "", label);
+    node.dataset.key = key;
+    return node;
+  };
+  const input = field("Sensor", "input", "name");
+  input.maxLength = 24; input.required = true; input.dir = "auto"; input.value = name;
+  const unitInput = field("Unit", "input", "unit");
+  unitInput.maxLength = 10; unitInput.value = unit;
+  const side = field("Dangerous when", "select", "danger");
+  for (const [value, text] of [["too_high", "Too high"], ["too_low", "Too low"], ["both", "Both"], ["none", "Neither"]]) side.add(new Option(text, value));
+  side.value = danger;
+  for (const [text, key, value] of [["Low alarm", "low_limit", low], ["High alarm", "high_limit", high]]) {
+    const limit = field(text, "input", key);
+    limit.inputMode = "decimal"; limit.autocomplete = "off"; limit.value = value;
+  }
+  const remove = el("button", "Remove", row, "plain");
+  remove.type = "button";
+  remove.onclick = () => { if ($("sensorRows").children.length > 3) row.remove(); else $("addError").textContent = "At least 3 sensors are needed."; };
+  return input;
+}
+
+$("add").onclick = () => {
+  $("addForm").reset();
+  $("addError").textContent = "";
+  $("sensorRows").replaceChildren();
+  for (let i = 0; i < 3; i++) addRow();
+  $("addDialog").showModal();
+};
+$("addSensor").onclick = () => addRow()?.focus();
+$("example").onclick = () => {
+  $("addForm").name.value = "Compressor 2";
+  $("addForm").location.value = "Hall A";
+  $("sensorRows").replaceChildren();
+  EXAMPLE.forEach(addRow);
+};
+$("cancelAdd").onclick = () => $("addDialog").close();
+$("addForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("addError").textContent = "";
+  const read = row => {
+    const sensor = {};
+    for (const node of row.querySelectorAll("[data-key]")) {
+      sensor[node.dataset.key] = node.dataset.key.endsWith("_limit") ? readNumber(node) : node.value;
+    }
+    return sensor;
+  };
+  try {
+    const sensors = [...$("sensorRows").children].map(read);
+    const answer = await api("/machines", "POST", {name: $("addForm").name.value, location: $("addForm").location.value, sensors});
+    $("addDialog").close();
+    choose(answer.id);
+    showKey(answer.key);
+  } catch (error) { $("addError").textContent = error.message; }
+};
+
+function showKey(key) {
+  $("key").textContent = key;
+  $("copyKey").textContent = "Copy the key";
+  $("keyDialog").showModal();
+}
+$("copyKey").onclick = async () => {
+  try { await navigator.clipboard.writeText($("key").textContent); $("copyKey").textContent = "Copied"; }
+  catch { getSelection().selectAllChildren($("key")); $("copyKey").textContent = "Press Ctrl+C"; }
+};
+$("closeKey").onclick = () => $("keyDialog").close();
+$("keyDialog").onclose = () => { $("key").textContent = ""; };
+
+// --- Settings of a machine ---
+$("sendFile").onclick = async () => {
+  const file = $("file").files[0];
+  $("fileError").textContent = file ? "" : "Choose a file first.";
+  if (!file) return;
+  $("sendFile").disabled = true;
+  try { await api(`/machines/${selected}/normal-readings`, "POST", await file.text(), "text/csv"); $("file").value = ""; }
+  catch (error) { $("fileError").textContent = error.message; }
+  $("sendFile").disabled = false;
+  refresh();
+};
+$("newKey").onclick = async () => {
+  if (!confirm("The old key will stop working at once. Make a new one?")) return;
+  const answer = await act(`/machines/${selected}/key`);
+  if (answer) showKey(answer.key);
+};
+$("learnAgain").onclick = () => { if (confirm("Thiqa will forget this machine and stop watching it until it has learned again. Continue?")) act(`/machines/${selected}/learn-again`); };
+$("remove").onclick = async () => {
+  if (!confirm(`Remove ${state.name}? This cannot be undone.`)) return;
+  if (await act("/machines/" + selected, "DELETE")) choose(0);
+};
+$("logout").onclick = async () => { try { await api("/logout", "POST"); location.href = "/login"; } catch (error) { alert(error.message); } };
+
+(async function start() {
+  try { me = await api("/me"); } catch (error) { problem(error); return setTimeout(start, 3000); }
+  $("user").textContent = `${me.username} (${me.role})`;
+  // The same host as this page, so that the login is shared
+  const link = new URL(me.sanad);
+  if (["127.0.0.1", "localhost"].includes(link.hostname)) link.hostname = location.hostname;
+  $("sanadLink").href = link;
+  $("add").hidden = !isManager();
+  (async function loop() { await refresh(); setTimeout(loop, 400); })();
+})();
 </script>
 </body>
 </html>

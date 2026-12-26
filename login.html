@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in - Thiqa</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:#1f3342;color:#14212b;font:20px/1.5 "Segoe UI",Tahoma,sans-serif}
+main{width:min(420px,100%);background:#fff;border-radius:6px;overflow:hidden;text-align:center}
+main>svg{display:block;width:100%;height:34px;background:#14212b}
+form{padding:24px;display:grid;gap:14px}
+h1{margin:0;font-size:28px}
+p{margin:0;font-size:18px;color:#3f4f5b}
+label{display:grid;gap:4px;font-weight:600;font-size:18px}
+input,button{font:inherit;padding:10px;border-radius:4px;text-align:center}
+input{border:1px solid #8a99a5}
+button{border:0;background:#3cc3f5;font-weight:700;cursor:pointer}
+button:hover{background:#6fd4f8}
+:focus-visible{outline:3px solid #0b6fa4;outline-offset:2px}
+#error{color:#b3261e;font-weight:600}
+#error:empty{display:none}
+form img{margin:auto}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 420 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 17H120l12-9 12 18 10-9h110l12-12 12 21 10-9H420" fill="none" stroke="#3cc3f5" stroke-width="3" stroke-linejoin="round"/></svg>
+<form id="form">
+  <img src="/logo.svg" alt="Thiqa ثقة" width="160" height="160">
+  <h1>Log in</h1>
+  <p>Use your Sanad account.</p>
+  <label>Username <input name="username" autocomplete="username" maxlength="50" required autofocus></label>
+  <label>Password <input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+  <p id="error" role="alert"></p>
+  <button>Log in</button>
+</form></main>
+<script>
+const error = document.getElementById("error");
+fetch("/login-status").then(r => r.json()).then(({message}) => { error.textContent = message; });
+document.getElementById("form").onsubmit = async (e) => {
+  e.preventDefault();
+  error.textContent = "";
+  try {
+    const res = await fetch("/login", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(Object.fromEntries(new FormData(e.target)))});
+    if (res.ok) return location.href = "/";
+    const {detail} = await res.json();
+    error.textContent = typeof detail === "string" ? detail : "Check the username and password";
+  } catch { error.textContent = "Thiqa is not running."; }
+};
+</script>
+</body>
+</html>
