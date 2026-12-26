@@ -8,17 +8,19 @@ URL = os.environ.get("SANAD_URL", "http://127.0.0.1:8000")
 KEY_FILE = Path(os.environ.get("SANAD_KEY_FILE", Path.home() / "maintenance" / "sensor_key.txt"))
 
 
-def send(machine, location, verdict, words):
-    """Returns whether Sanad has it, and a short line for the page."""
+def send(machine, location, about, priority, words):
+    """`about` tells Sanad which reports are the same problem.
+
+    Returns whether Sanad has it, and a short line for the page."""
     title, why, todo = words
     try:
         response = httpx.post(URL + "/thiqa-reports", timeout=5, headers={
             "X-Sensor-Key": KEY_FILE.read_text().strip()}, json={
             "machine": machine,
             "location": location,
-            "subject": verdict["sensor"] or "machine",
+            "subject": about,
             "description": f"{title}. {why} {todo}".strip(),
-            "priority": "urgent" if verdict["sign"] == "repeating" else "high",
+            "priority": priority,
         })
         response.raise_for_status()
     except FileNotFoundError:

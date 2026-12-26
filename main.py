@@ -145,6 +145,21 @@ async def learn_from_file(request: Request, user=Depends(manager), machine=Depen
     return {"learned_from": len(readings)}
 
 
+class Limit(BaseModel):
+    low: FiniteFloat | None = None
+    high: FiniteFloat | None = None
+
+
+@app.put("/machines/{machine_id}/limits")
+async def change_limits(limits: dict[str, Limit], user=Depends(manager), machine=Depends(find_added)):
+    if set(limits) != set(machine.names):
+        raise HTTPException(422, "Send a limit for each of these sensors: " + ", ".join(machine.names))
+    if any(limit.low is not None and limit.high is not None and limit.low >= limit.high for limit in limits.values()):
+        raise HTTPException(422, "A low alarm must be below its high alarm")
+    machines.set_limits(machine, {name: (limit.low, limit.high) for name, limit in limits.items()})
+    return {"ok": True}
+
+
 @app.post("/machines/{machine_id}/learn-again")
 async def learn_again(user=Depends(manager), machine=Depends(find_added)):
     machines.forget(machine)

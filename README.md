@@ -13,6 +13,7 @@ It comes with a simulated pump to test on. You can add your own machines: Thiqa 
 ## Requirements
 
 - Notice a sensor that is faulty or falsified, and say which one.
+- Raise the ordinary alarm too: if a reading stays past its limit for three readings in a row, open an urgent order. One high reading alone is ignored.
 - Tell a broken sensor from a broken machine.
 - Never call a reading a lie if it warns of danger. The answer is then "check the machine first".
 - Say why in plain words, and what to do next.
@@ -27,6 +28,8 @@ It comes with a simulated pump to test on. You can add your own machines: Thiqa 
 3. If they disagree for five readings, Thiqa leaves out one sensor at a time. If the rest agree once a certain one is out, that is the wrong one.
 4. If they disagree whoever is left out, the machine itself probably has a problem.
 5. Some signs need no other sensor: the same value every second, an exact repeat of old readings, or large jumps.
+
+6. The alarm limits work beside all this, also while Thiqa is learning. A sensor that is known to lie does not raise the alarm. If a warning gets worse and passes its limit, Sanad keeps one order and makes it urgent.
 
 ```mermaid
 flowchart LR
@@ -56,7 +59,7 @@ flowchart LR
 
 ## Adding a machine
 
-1. Press **Add a machine**, and name 3 to 12 sensors that depend on each other. For each one, say which side is dangerous.
+1. Press **Add a machine**, and name 3 to 12 sensors that depend on each other. For each one, say which side is dangerous, and its alarm limits if it has any. An engineer can change the limits later.
 2. Copy the key. Only a hash of it is stored, so it is shown once.
 3. The machine sends all its sensors together, once a second, to `POST /readings` with the header `X-Machine-Key`. The page shows an example.
 4. Thiqa learns from the first 1200 readings, about 20 minutes. If you already have old readings, send them as a CSV file instead.
@@ -126,5 +129,6 @@ pytest -v
 - If a machine is not healthy while Thiqa learns, Thiqa takes the fault as normal.
 - If sensors do not depend on each other, only clear signs are noticed, such as a stuck sensor.
 - On the pump, a temperature that is wrong by less than about 8 °C can pass unnoticed.
+- The alarm limits are examples. Real ones come from the manual of each machine.
 - It is made for one wrong sensor at a time. Several sensors falsified to agree with each other could fool it.
 - Both apps must run at the same address, such as 127.0.0.1, to share a login. On a network, they need HTTPS.

@@ -23,6 +23,20 @@ def show(sensor, value):
     return f"{value:.{sensor['digits']}f} {sensor['unit']}".strip()
 
 
+def explain_alarm(sensor, values, verdict):
+    """A reading that stays over its limit. `verdict` is None while Thiqa is learning."""
+    name = sensor["name"]
+    high = sensor["high_limit"] is not None and values[-1] > sensor["high_limit"]
+    limit = show(sensor, sensor["high_limit"] if high else sensor["low_limit"])
+    numbers = ", ".join(f"{value:.{sensor['digits']}f}" for value in values)
+    why = f"It stayed {'over' if high else 'under'} {limit}. Last {len(values)} readings: {numbers} {sensor['unit']}".strip() + "."
+    if verdict and verdict["state"] == "ok":
+        why += " The other sensors agree with it, so this is not a lie."
+    elif verdict and verdict["state"] != "starting":
+        why += " The others do not agree with it, but a warning is never treated as a lie."
+    return f"{name} is {'over' if high else 'under'} its limit", why, "Look at the machine now."
+
+
 def explain(verdict, reported, sensors):
     """Returns (title, why, what to do)."""
     state = verdict["state"]

@@ -32,7 +32,7 @@ a.button:hover{background:#eef2f5}
 .machine span{font-weight:700;overflow-wrap:anywhere}
 .machine.ok{--c:var(--blue)}.machine.ok span{color:#0a5880}
 .machine.sensor{--c:var(--lie)}.machine.sensor span{color:#a92820}
-.machine.unsure,.machine.machine-fault{--c:var(--check)}.machine.unsure span,.machine.machine-fault span{color:#7a5600}
+.machine.unsure,.machine.alarm,.machine.machine-fault{--c:var(--check)}.machine.unsure span,.machine.alarm span,.machine.machine-fault span{color:#7a5600}
 #add{margin-top:18px;width:auto;background:var(--signal);color:var(--ink)}
 #add:hover{background:#6fd4f8}
 #title{margin:30px 0 0;font-size:32px;overflow-wrap:anywhere}
@@ -66,6 +66,10 @@ dialog p{margin:6px 0 14px}
 .sensorRow+.sensorRow label span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .sensorRow button{width:auto}
 #notice{font-size:19px}
+#limitsBox{margin-bottom:26px}
+#limits{display:grid;gap:10px;max-width:640px;margin:auto}
+#limits>div{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;align-items:end}
+#limits b{padding-bottom:11px;overflow-wrap:anywhere}
 #abilities{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 22px;padding:0;list-style:none}
 #abilities li{flex:0 1 210px;border:1px solid var(--faint);border-radius:4px;padding:10px}
 #abilities b{display:block;font-size:22px}
@@ -259,6 +263,10 @@ input[type=range]{width:100%;height:34px;accent-color:var(--blue)}
     <summary>Connection and settings</summary>
     <p id="addedBy"></p>
     <div id="abilityBox"><h3>How large an error can Thiqa notice?</h3><p>If one sensor alone is wrong by more than about this much, Thiqa notices.</p><ul id="abilities"></ul></div>
+    <div id="limitsBox"><h3>Alarm limits</h3><p>If a reading stays past its alarm for three readings in a row, Thiqa opens an urgent order in Sanad. Leave a box empty for no alarm.</p>
+      <div id="limits"></div>
+      <p class="error" id="limitsError" role="alert"></p>
+      <div class="actions"><button class="plain" id="saveLimits">Save the limits</button></div></div>
     <h3>How the machine sends its readings</h3>
     <p>Send all the sensors together, once a second. Use the key you got when the machine was added.</p>
     <pre id="sample"></pre>
@@ -281,7 +289,7 @@ input[type=range]{width:100%;height:34px;accent-color:var(--blue)}
       <label>Location <input name="location" maxlength="100" dir="auto" placeholder="Optional"></label>
     </div>
     <div id="sensorRows"></div>
-    <p id="notice">A reading on the dangerous side is treated as a warning, never as a lie. The alarms are optional, and are the ones your control room uses.</p>
+    <p id="notice">A reading on the dangerous side is treated as a warning, never as a lie. The alarms are optional. If a reading stays past its alarm for three readings in a row, Thiqa opens an urgent order in Sanad.</p>
     <p class="error" id="addError" role="alert"></p>
     <div class="actions">
       <button type="button" class="plain" id="addSensor">Add a sensor</button>
@@ -407,6 +415,17 @@ function build() {
     }
   });
   $("chartSensor").value = picked;
+  $("limits").replaceChildren();
+  for (const sensor of state.sensors) {
+    const row = el("div", "", $("limits"));
+    el("b", sensor.unit ? `${sensor.name} (${sensor.unit})` : sensor.name, row).dir = "auto";
+    for (const [text, key] of [["Low alarm", "low"], ["High alarm", "high"]]) {
+      const input = el("input", "", el("label", text, row));
+      Object.assign(input, {inputMode: "decimal", autocomplete: "off", value: sensor[key + "_limit"] ?? ""});
+      input.dataset.sensor = sensor.name;
+      input.dataset.key = key;
+    }
+  }
   $("testSensor").replaceChildren(...state.sensors.map(s => new Option(s.name, s.name)));
   $("testSensor").value = state.sensors.at(-1).name;
   suggestSize();
@@ -423,12 +442,12 @@ ${state.sensors.map(s => `        ${JSON.stringify(s.name)}: 0.0,`).join("\n")}
 // --- Drawing ---
 function draw() {
   const {status, simulated} = state;
-  const key = [state.id, status === "learning", state.sensors.map(s => [s.name, s.digits, s.full])].join();
+  const key = [state.id, state.learning, state.sensors.map(s => [s.name, s.digits, s.full, s.low_limit, s.high_limit])].join();
   if (key !== builtFor) { build(); builtFor = key; }
   setText($("title"), state.name);
   setText($("place"), [state.location, simulated && "Simulation"].filter(Boolean).join(", "));
   const live = state.history.length > 0;
-  $("learning").hidden = status !== "learning";
+  $("learning").hidden = !state.learning;
   $("waiting").hidden = status !== "waiting";
   $("watch").hidden = $("evidence").hidden = !live;
   $("test").hidden = !simulated || !isManager();
@@ -444,14 +463,15 @@ function draw() {
   const hasTruth = simulated || Boolean(state.test);
   setText($("truthKey"), simulated ? "The truth, known only in a simulation" : "What the machine really sent");
   $("manage").hidden = $("fileBox").hidden = !isManager();
-  $("abilityBox").hidden = status === "learning";
+  $("abilityBox").hidden = state.learning;
+  $("limitsBox").hidden = !isManager();
   $("truth").hidden = !hasTruth;
   $("truthKey").hidden = !hasTruth || !showTruth;
   setText($("addedBy"), "Added by " + state.added_by + ".");
-  if (status === "learning") {
+  if (state.learning) {
     $("progress").value = state.learned / state.needed;
     setText($("progressText"), state.learned ? `${state.learned} of ${state.needed} readings` : "No readings yet. The machine sends them with its key.");
-    setText($("learnError"), state.problem);
+    setText($("learnError"), status === "alarm" ? [...state.words, state.sanad].join(" ") : state.problem);
     setText($("fileHelp"), `Send a CSV file of at least ${state.file_needs} readings from a healthy machine, one line a second. The first line has the sensor names: ${state.sensors.map(s => s.name).join(", ")}`);
   }
   if (live) drawReadings();
@@ -464,12 +484,14 @@ function drawReadings() {
   setText($("roomState"), old ? "No signal" : over.length ? "Alarm: " + over.join(", ") : "Everything is normal");
   $("roomState").className = over.length || old ? "bad" : "";
   $("room").className = old ? "old" : "";
-  $("finder").className = old ? "old" : verdict.state;
+  // The alarm is real: the reading is over its limit, and Thiqa does not doubt it
+  const alarm = state.status === "alarm";
+  $("finder").className = old ? "old" : alarm ? "unsure" : verdict.state;
   const [title, why, todo] = old ? ["No signal", "The machine stopped sending readings. These are the last ones.", ""] : state.words;
   setText($("verdict"), title);
   setText($("why"), why);
   setText($("todo"), todo);
-  setText($("sanad"), ["ok", "starting"].includes(verdict.state) || old ? "" : state.sanad);
+  setText($("sanad"), (["ok", "starting"].includes(verdict.state) && !alarm) || old ? "" : state.sanad);
   for (const sensor of state.sensors) {
     const {name} = sensor, cell = cells[name], value = now.reported[name];
     setText(cell.value, show(sensor, value));
@@ -681,6 +703,17 @@ $("sendFile").onclick = async () => {
   try { await api(`/machines/${selected}/normal-readings`, "POST", await file.text(), "text/csv"); $("file").value = ""; }
   catch (error) { $("fileError").textContent = error.message; }
   $("sendFile").disabled = false;
+  refresh();
+};
+$("saveLimits").onclick = async () => {
+  $("limitsError").textContent = "";
+  try {
+    const limits = {};
+    for (const input of $("limits").querySelectorAll("input")) (limits[input.dataset.sensor] ??= {})[input.dataset.key] = readNumber(input);
+    await api(`/machines/${selected}/limits`, "PUT", limits);
+    $("saveLimits").textContent = "Saved";
+    setTimeout(() => { $("saveLimits").textContent = "Save the limits"; }, 2000);
+  } catch (error) { $("limitsError").textContent = error.message; }
   refresh();
 };
 $("newKey").onclick = async () => {

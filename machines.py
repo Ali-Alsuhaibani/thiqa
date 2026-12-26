@@ -15,7 +15,7 @@ import numpy as np
 
 import sanad
 from detector import MIN_LEARN, PUMP_DANGER, Detector, learn, pump_model
-from messages import explain
+from messages import explain, explain_alarm
 from plant import SENSORS, Pump
 from practice import Practice
 
@@ -23,6 +23,7 @@ DB_FILE = Path(os.environ.get("THIQA_DB", Path(__file__).parent / "thiqa.db"))
 LEARN_READINGS = 1200  # 20 minutes, at one reading a second
 MAX_FILE_READINGS = 20000
 REPORT_AFTER = 15  # a verdict must stay the same for this many readings before it is reported
+ALARM_AFTER = 3  # one reading over its limit is often noise, so three in a row are needed
 SOLVED_AFTER = 60  # after this many good readings, the same problem counts as a new one
 TRY_AGAIN = 30  # seconds, if Sanad could not be reached
 SILENT_AFTER = 15  # seconds without readings
@@ -69,6 +70,7 @@ class Machine:
         self.start(model)
 
     def start(self, model):
+        self.forget_alarms()
         danger = {sensor["name"]: sensor["danger"] for sensor in self.sensors}
         self.model = model
         self.detector = Detector(self.names, danger, model) if model else None
@@ -90,12 +92,47 @@ class Machine:
         if self.good_for >= SOLVED_AFTER:
             self.reported.clear()
         self.verdict, self.words = verdict, explain(verdict, reported, self.sensors)
+        self.check_limits(reported)
         self.history.append({"reported": reported, "expected": verdict["expected"], **({"true": true} if true else {})})
         self.last_seen = time.monotonic()
         if self.practice:
             self.practice.watch(reported)
-            if verdict["state"] != "ok" or self.practice.is_over():
+            if verdict["state"] != "ok" or self.alarms() or self.practice.is_over():
                 self.practice = None  # a real problem comes before any test
+
+    # --- Alarm limits ---
+
+    def forget_alarms(self):
+        self.recent = deque(maxlen=ALARM_AFTER)
+        self.over = dict.fromkeys(self.names, 0)  # readings in a row over the limit
+        self.fine = dict.fromkeys(self.names, 0)  # readings in a row inside it
+        self.alarmed = {}  # sensor: the words, for each alarm that Sanad should know about
+        self.delivered = set()
+
+    def check_limits(self, reported):
+        """The ordinary alarm. It also works while Thiqa is still learning."""
+        self.recent.append(reported)
+        for sensor in self.sensors:
+            name, value = sensor["name"], reported[sensor["name"]]
+            low, high = sensor["low_limit"], sensor["high_limit"]
+            if not (low is not None and value < low or high is not None and value > high):
+                self.over[name], self.fine[name] = 0, self.fine[name] + 1
+                if self.fine[name] >= SOLVED_AFTER:  # if it comes back, it is a new problem
+                    self.alarmed.pop(name, None)
+                    self.delivered.discard(name)
+                continue
+            self.over[name], self.fine[name] = self.over[name] + 1, 0
+            if self.over[name] >= ALARM_AFTER and name not in self.alarmed and not self.lies(name):
+                self.alarmed[name] = explain_alarm(sensor, [reading[name] for reading in self.recent], self.verdict)
+
+    def lies(self, name):
+        return bool(self.verdict) and self.verdict["state"] == "sensor" and self.verdict["sensor"] == name
+
+    def alarms(self):
+        """The sensors that are over their limit now, and that are not known to lie."""
+        return [name for name in self.names if self.over[name] >= ALARM_AFTER and not self.lies(name)]
+
+    # --- Tests ---
 
     def cannot_test(self):
         """Why a test cannot start now, and what to do. Empty if it can."""
@@ -118,15 +155,27 @@ class Machine:
 
     async def report(self):
         """Tell Sanad once about each problem. Another thread waits for the answer."""
+        for name, words in list(self.alarmed.items()):
+            if name not in self.delivered and time.monotonic() >= self.try_at:
+                self.delivered.add(name)
+                await self.send(name + " warning", "urgent", words, lambda: self.delivered.discard(name))
         if not self.verdict or self.verdict["state"] in ("ok", "starting") or self.same_for < REPORT_AFTER:
             return
         subject = self.subject(self.verdict)
         if subject in self.reported or time.monotonic() < self.try_at:
             return
+        state, sensor, sign = subject
+        if state == "unsure" and sensor in self.alarmed:
+            return  # the alarm already said it
         self.reported.add(subject)
-        delivered, self.sanad = await asyncio.to_thread(sanad.send, self.name, self.location, self.verdict, self.words)
+        # A warning and a later alarm from the same sensor are one fault. A lie is another one.
+        about = {"machine": "machine", "unsure": f"{sensor} warning"}.get(state, sensor)
+        await self.send(about, "urgent" if sign == "repeating" else "high", self.words, lambda: self.reported.discard(subject))
+
+    async def send(self, about, priority, words, undo):
+        delivered, self.sanad = await asyncio.to_thread(sanad.send, self.name, self.location, about, priority, words)
         if not delivered:
-            self.reported.discard(subject)
+            undo()
             self.try_at = time.monotonic() + TRY_AGAIN
 
     def silent(self):
@@ -134,22 +183,28 @@ class Machine:
 
     def status(self):
         if not self.detector:
-            return "learning"
+            return "alarm" if self.alarms() else "learning"
         if not self.last_seen:
             return "waiting"
         if self.silent():
             return "no_signal"
-        return self.verdict["state"]
+        # When Thiqa already doubts something, those words say more than the alarm
+        return "alarm" if self.alarms() and self.verdict["state"] in ("ok", "starting") else self.verdict["state"]
 
     def summary(self):
         status = self.status()
         titles = {"learning": f"Learning, {self.learned} of {LEARN_READINGS} readings", "waiting": "Ready, waiting for readings",
                   "no_signal": "No signal"}
-        title = titles.get(status) or self.words[0]
+        title = self.alarm_words()[0] if status == "alarm" else titles.get(status) or self.words[0]
         if self.practice and status == "ok":
             status, title = self.practice.verdict["state"], "Test: " + self.practice.words[0]
         return {"id": self.id, "name": self.name, "location": self.location, "simulated": self.simulated,
                 "status": status, "title": title}
+
+    def alarm_words(self):
+        name = self.alarms()[0]
+        sensor = next(sensor for sensor in self.sensors if sensor["name"] == name)
+        return explain_alarm(sensor, [reading[name] for reading in self.recent], self.verdict)
 
     def details(self):
         shown = self.practice or self  # during a test, the page shows the test
@@ -159,6 +214,7 @@ class Machine:
             "test": test,
             "cannot_test": self.cannot_test(),
             "sensors": self.sensors,
+            "learning": self.detector is None,
             "learned": self.learned,
             "needed": LEARN_READINGS,
             "file_needs": MIN_LEARN,
@@ -166,7 +222,7 @@ class Machine:
             "added_by": self.added_by,
             "error_noticed": self.detector.error_noticed() if self.detector else {},
             "verdict": shown.verdict and {key: shown.verdict[key] for key in ("state", "sensor", "sign", "distance")},
-            "words": shown.words,
+            "words": self.alarm_words() if self.status() == "alarm" else shown.words,
             "sanad": "This is a test, so nothing is sent to Sanad." if test else self.sanad,
             "history": list(shown.history),
         }
@@ -258,6 +314,16 @@ def set_key(id, key_hash):
         db.execute("UPDATE machines SET key_hash = ? WHERE id = ?", (key_hash, id))
 
 
+def set_limits(machine, limits):
+    """`limits` has (low, high) for each sensor, by name."""
+    for sensor in machine.sensors:
+        sensor["low_limit"], sensor["high_limit"] = limits[sensor["name"]]
+        sensor["full"] = max(sensor["full"], (sensor["high_limit"] or 0) * 1.15)  # so the mark fits on the bar
+    machine.forget_alarms()
+    with get_db() as db, db:
+        db.execute("UPDATE machines SET sensors = ? WHERE id = ?", (json.dumps(machine.sensors), machine.id))
+
+
 def machine_with_key(key_hash):
     with get_db() as db:
         row = db.execute("SELECT id FROM machines WHERE key_hash = ?", (key_hash,)).fetchone()
@@ -306,6 +372,8 @@ async def take(machine, readings):
         rows = db.execute("SELECT reading FROM learning WHERE machine_id = ? ORDER BY id DESC LIMIT ?",
                           (machine.id, LEARN_READINGS)).fetchall()
     machine.learned = len(rows)
+    for reading in readings:
+        machine.check_limits(reading)
     if len(rows) >= LEARN_READINGS and not machine.busy:
         try:
             await train(machine, [json.loads(row["reading"]) for row in reversed(rows)])

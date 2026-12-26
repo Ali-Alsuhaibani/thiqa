@@ -145,7 +145,7 @@ def test_wrong_test_requests_are_rejected(engineer):
 def test_everything_needs_a_login(fake):
     client = TestClient(main.app)
     calls = [("GET", "/me"), ("GET", "/machines"), ("GET", "/machines/0"), ("POST", "/machines"), ("DELETE", "/machines/1"),
-             ("POST", "/machines/1/key"), ("POST", "/machines/1/learn-again"), ("POST", "/machines/1/normal-readings"), ("POST", "/machines/1/test"), ("DELETE", "/machines/1/test"),
+             ("POST", "/machines/1/key"), ("POST", "/machines/1/learn-again"), ("POST", "/machines/1/normal-readings"), ("POST", "/machines/1/test"), ("PUT", "/machines/1/limits"), ("DELETE", "/machines/1/test"),
              ("POST", "/test/attack"), ("POST", "/test/repair"), ("POST", "/test/break-sensor"),
              ("POST", "/test/break-machine"), ("POST", "/test/controls")]
     assert {client.request(*call).status_code for call in calls} == {401}
@@ -413,8 +413,8 @@ def test_each_problem_is_reported_once(monkeypatch):
     demo = make_it_doubt()
     for _ in range(3):
         asyncio.run(demo.report())
-    (machine, location, verdict, words), = sent
-    assert (machine, location, verdict["sensor"]) == ("Pump 9", "Hall C", "Temperature")
+    (machine, location, about, priority, words), = sent
+    assert (machine, location, about, priority) == ("Pump 9", "Hall C", "Temperature", "high")
     assert "by hand" in words[2]
 
 
@@ -437,7 +437,7 @@ def test_a_healthy_pump_is_not_reported(monkeypatch):
 
 def test_thiqa_keeps_working_without_sanad(monkeypatch, tmp_path):
     demo = make_it_doubt()
-    report = demo.name, demo.location, demo.verdict, demo.words
+    report = demo.name, demo.location, "Temperature", "high", demo.words
     monkeypatch.setattr(sanad, "KEY_FILE", tmp_path / "missing.txt")
     assert "key was not found" in sanad.send(*report)[1]
 
@@ -449,6 +449,97 @@ def test_thiqa_keeps_working_without_sanad(monkeypatch, tmp_path):
     monkeypatch.setattr(httpx, "post", refuse)
     delivered, line = sanad.send(*report)
     assert not delivered and "not running" in line
+
+
+# --- Alarm limits ---
+
+@pytest.fixture
+def sent(monkeypatch):
+    sent = []
+
+    def send(machine, location, about, priority, words):
+        sent.append((about, priority, words))
+        return True, "ok"
+    monkeypatch.setattr(sanad, "send", send)
+    return sent
+
+
+def limit(client, id, **high):
+    limits = {sensor["name"]: {"high": high.get(sensor["name"])} for sensor in COMPRESSOR["sensors"]}
+    return client.put(f"/machines/{id}/limits", json=limits)
+
+
+def test_three_readings_over_the_limit_open_one_urgent_order(compressor, engineer, sent):
+    id, key, device, machine = compressor
+    assert limit(engineer, id, Speed=1).status_code == 200  # every reading is over this one
+    send(machine, key, [device.step() for _ in range(2)])
+    assert sent == []
+    assert send(machine, key, [device.step()]).json()["status"] == "alarm"
+    send(machine, key, [device.step() for _ in range(30)])
+    (about, priority, words), = sent
+    assert (about, priority) == ("Speed warning", "urgent")
+    assert "The other sensors agree with it" in words[1]
+
+
+def test_one_reading_over_the_limit_is_ignored(sent):
+    machine = machines.Machine(1, "M", "", [{"name": "Heat", "unit": "°C", "danger": "too_high", "low_limit": None,
+                                            "high_limit": 80, "digits": 0}])
+    for value in (90, 60, 90, 90, 60):
+        machine.check_limits({"Heat": value})
+    asyncio.run(machine.report())
+    assert machine.alarms() == [] and sent == []
+
+
+def test_alarms_work_while_thiqa_is_learning(engineer, sent):
+    answer = engineer.post("/machines", json=COMPRESSOR).json()
+    limit(engineer, answer["id"], Speed=1)
+    send(TestClient(main.app), answer["key"], [Compressor(1).step() for _ in range(5)])
+    state = engineer.get(f"/machines/{answer['id']}").json()
+    assert (state["status"], state["learning"], [about for about, *_ in sent]) == ("alarm", True, ["Speed warning"])
+
+
+def test_a_warning_that_gets_worse_stays_one_order(sent):
+    """The motor slowly overheats: first it is unusual, then it is over its limit."""
+    demo = PumpDemo(5)
+    demo.pump.machine_fault, demo.pump.speed_target, demo.pump.valve = "blocked_cooling", 1.0, 1.0
+    for _ in range(200):
+        demo.step()
+        asyncio.run(demo.report())
+    heat = [(about, priority) for about, priority, _ in sent if about != "machine"]
+    assert heat == [("Temperature warning", "high"), ("Temperature warning", "urgent")]
+
+
+def test_a_known_liar_does_not_raise_the_alarm(sent):
+    demo = PumpDemo(5)
+    demo.pump.break_sensor("temperature", "stuck")
+    for _ in range(40):
+        demo.step()
+    demo.sensors = [{**sensor, "high_limit": 1 if sensor["name"] == "Temperature" else None} for sensor in demo.sensors]
+    for _ in range(40):
+        demo.step()
+        asyncio.run(demo.report())
+    assert [about for about, *_ in sent] == ["Temperature"]
+
+
+def test_an_alarm_is_sent_again_if_sanad_was_off(compressor, engineer, monkeypatch):
+    id, key, device, machine = compressor
+    answers = [(False, "off"), (True, "opened")]
+    monkeypatch.setattr(sanad, "send", lambda *_: answers.pop(0))
+    limit(engineer, id, Speed=1)
+    send(machine, key, [device.step() for _ in range(3)])
+    main.added[id].try_at = 0
+    send(machine, key, [device.step()])
+    assert engineer.get(f"/machines/{id}").json()["sanad"] == "opened"
+
+
+def test_limits_are_kept_and_checked(compressor, engineer, technician):
+    id = compressor[0]
+    assert limit(engineer, id, Pressure=12).status_code == 200
+    assert next(s for s in machines.load_machines()[id].sensors if s["name"] == "Pressure")["high_limit"] == 12
+    assert limit(technician, id).status_code == 403
+    assert engineer.put(f"/machines/{id}/limits", json={"Speed": {"high": 1}}).status_code == 422
+    both = {sensor["name"]: {"low": 5, "high": 4} for sensor in COMPRESSOR["sensors"]}
+    assert engineer.put(f"/machines/{id}/limits", json=both).status_code == 422
 
 
 # --- The line of agreement on the page ---
