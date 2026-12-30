@@ -1,0 +1,286 @@
+/* The look of Thiqa. Green means the sensors agree, red means a lie, yellow means look at the machine. */
+@font-face{font-family:Plex;font-weight:400;font-display:swap;src:url(fonts/plex-400.woff2)}
+@font-face{font-family:Plex;font-weight:600;font-display:swap;src:url(fonts/plex-600.woff2)}
+@font-face{font-family:Plex;font-weight:700;font-display:swap;src:url(fonts/plex-700.woff2)}
+@font-face{font-family:Plex Arabic;font-weight:400;font-display:swap;src:url(fonts/plex-arabic-400.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Plex Arabic;font-weight:600;font-display:swap;src:url(fonts/plex-arabic-600.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Plex Arabic;font-weight:700;font-display:swap;src:url(fonts/plex-arabic-700.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+
+:root{--ink:#14212b;--soft:#4a5964;--line:#d3dae0;--edge:#8a99a5;--page:#e3edf5;--bar:#102a3d;--dark:#1b3b50;
+  --signal:#3cc3f5;--blue:#0b6fa4;--good:#6fe3a1;--true:#197a4b;--lie:#c8372d;--coral:#ff9489;--check:#ffd257;--pale:#dfecf4;
+  --shadow:0 1px 3px rgba(20,33,43,.1),0 18px 36px -12px rgba(20,33,43,.3)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:18px/1.45 Plex,Plex Arabic,"Segoe UI",Tahoma,sans-serif}
+h1,h2,h3,p,dl,dd,ul{margin:0;padding:0}
+ul{list-style:none}
+h1{font-size:54px;line-height:1.1;letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:balance}
+[dir=auto]{text-align:left}
+h2{font-size:25px;line-height:1.25;font-weight:600}
+h3{font-size:20px;font-weight:600}
+.wrap{max-width:1440px;margin:auto;padding:0 clamp(18px,3.34vw,48px)}
+.icon{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+#cards :focus-visible,dialog :focus-visible{outline-color:var(--blue)}
+
+/* Buttons and fields */
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border:1.5px solid var(--edge);border-radius:8px;background:#fff;color:var(--ink);font:600 18px/1.2 Plex,Plex Arabic,"Segoe UI",Tahoma,sans-serif;text-decoration:none;cursor:pointer}
+button:hover,.button:hover{background:#eef4f8}
+.main{background:var(--signal);border-color:var(--signal)}
+.main:hover{background:#74d6f9}
+.dark{background:var(--dark);border-color:var(--dark);color:#fff}
+.dark:hover{background:#29516b}
+.attack{background:var(--lie);border-color:var(--lie);color:#fff;min-height:58px;font-size:20px}
+.attack:hover{background:#a92820}
+.danger{border-color:#c9837e;color:#a3211a}
+.danger:hover{background:#fdf0ef}
+.ghost{background:transparent;border-color:rgba(255,255,255,.5);color:#fff}
+.ghost:hover{background:rgba(255,255,255,.14)}
+button:disabled{background:#e6ebef;border-color:#c5ced5;color:var(--soft);cursor:default}
+label{display:grid;gap:6px;font-size:17px;font-weight:600;min-width:0}
+input,select{width:100%;min-height:52px;padding:8px 14px;border:1.5px solid var(--edge);border-radius:10px;background:#fff;color:var(--ink);font:400 18px/1.4 Plex,Plex Arabic,"Segoe UI",Tahoma,sans-serif}
+input::placeholder{color:#5a6a76;opacity:1}
+input[type=range]{padding:0;border:0;min-height:34px;accent-color:var(--blue)}
+input[type=file]{padding:11px 14px}
+.actions{display:flex;flex-wrap:wrap;gap:14px}
+.error{color:#a3211a;font-weight:600}
+.error:empty{display:none}
+pre{direction:ltr;margin:0;padding:18px 20px;border-radius:12px;background:var(--bar);color:#fff;overflow:auto;font:16px/1.55 Consolas,Menlo,monospace}
+
+/* The bar on top */
+#offline{background:var(--lie);color:#fff;padding:12px 20px;text-align:center;font-weight:600}
+header{background:var(--bar);color:#fff;border-bottom:1px solid rgba(255,255,255,.16)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 36px;padding-top:14px;padding-bottom:14px}
+#tabs{display:flex;gap:32px}
+#tabs button{padding:0 4px;border:0;border-radius:0;background:none;color:#c5d5e0;font-weight:400}
+#tabs button:hover{color:#fff}
+#tabs [aria-current]{color:#fff;font-weight:600;box-shadow:inset 0 -3px 0 var(--signal)}
+#tabs [aria-current] .icon{color:var(--signal)}
+#who{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+#sanadLink{gap:12px;padding:5px 16px 5px 8px;border:1px solid #3f5a6b;border-radius:12px;background:var(--dark);color:#fff}
+#sanadLink:hover{background:#29516b}
+#sanadLink img{border-radius:7px}
+#person{display:flex;align-items:center;gap:12px;line-height:1.25}
+#person b,#person small{display:block;font-weight:600}
+#person small{font-size:16px;font-weight:400;color:#c5d5e0}
+#initials{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#2b4a5d;font-size:17px;font-weight:700}
+#logout{padding:0;border:0;background:none;color:#dbe6ed;font-weight:400;gap:8px}
+#logout:hover{color:#fff;text-decoration:underline}
+
+/* The blue light behind the machine */
+.sky{position:relative;color:#fff;background:radial-gradient(50% 82% at 71% 44%,#33809d 0%,#28677f 34%,rgba(29,75,99,0) 100%),linear-gradient(180deg,#163c52,#123247)}
+.sky::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(190,230,245,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(190,230,245,.15) 1px,transparent 1px);background-size:50px 50px;background-position:center;-webkit-mask-image:radial-gradient(46% 90% at 71% 44%,#000 20%,transparent 100%);mask-image:radial-gradient(46% 90% at 71% 44%,#000 20%,transparent 100%)}
+.sky>*{position:relative}
+#sky>.wrap{padding-top:24px;padding-bottom:30px}
+#sky::after{content:"";display:block;height:118px}
+#pulse{display:block;width:100%;height:44px}
+#machines{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:14px}
+.machine{--c:var(--pale);justify-content:flex-start;gap:12px;min-height:60px;max-width:400px;padding:8px 20px 8px 16px;border-color:rgba(255,255,255,.26);border-radius:10px;background:transparent;color:#fff;text-align:left}
+.machine:hover{background:rgba(255,255,255,.08)}
+.machine[aria-pressed=true]{border-color:#fff;background:rgba(255,255,255,.11)}
+.machine i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--c)}
+.machine>span{display:grid;min-width:0;line-height:1.25}
+.machine b,.machine small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.machine b{font-size:19px;font-weight:600}
+.machine small{font-size:16px;font-weight:400;color:var(--pale)}
+.ok{--c:var(--good)}.sensor{--c:var(--coral)}.unsure,.alarm,.machine-fault{--c:var(--check)}.starting,.learning,.waiting{--c:var(--signal)}.no_signal{--c:#b9c7d1}
+#add{min-height:60px;border:0;background:none;color:#5fd0f8;padding:0 18px;gap:8px}
+#add:hover{background:rgba(255,255,255,.08)}
+.place{margin-top:4px;font-size:19px;color:var(--pale)}
+.lead{margin-top:14px;max-width:62ch;font-size:20px;color:#e8f1f6;text-wrap:pretty}
+.finds{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:20px;font-size:20px}
+.finds b{color:var(--c)}
+
+/* What the control room sees, and what Thiqa finds */
+#live{display:flex;flex-wrap:wrap;align-items:center;gap:24px 40px}
+#words{flex:1 1 500px;min-width:0;display:grid;gap:20px}
+#picture{flex:1.35 1 560px;min-width:0}
+.says>small{font-size:18px;color:var(--pale)}
+.says>div{display:flex;align-items:center;gap:14px;margin-top:4px}
+#roomState{font-size:28px;line-height:1.15;font-weight:600}
+.says .icon{width:28px;height:28px;color:var(--signal);stroke-width:2.6}
+#room.bad .icon,#room.bad #roomState{color:var(--coral)}
+#finder{padding-top:20px;border-top:1px solid rgba(255,255,255,.22);--c:var(--signal)}
+#finder .icon{width:44px;height:44px;color:var(--c);stroke-width:2.2}
+#verdict{font-size:42px;line-height:1.15;font-weight:600;color:var(--c);text-wrap:balance}
+#finder.ok{--c:var(--good)}#finder.sensor{--c:var(--coral)}#finder.unsure,#finder.machine-fault{--c:var(--check)}#finder.no_signal{--c:#c9d6df}
+#why{max-width:34em;font-size:20px;color:#edf4f8;text-wrap:pretty}
+#todo{font-size:20px;font-weight:600}
+#sanad{color:var(--pale)}
+#why:empty,#todo:empty,#sanad:empty{display:none}
+#testing{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:14px 18px;border-radius:12px;background:var(--check);color:var(--ink)}
+#testing b,#testing span{display:block}
+#testing>div{flex:1 1 260px}
+progress{width:min(520px,100%);height:22px;accent-color:var(--signal)}
+#learning,#waiting{display:grid;gap:14px;max-width:36em;font-size:20px}
+#learning h2,#waiting h2{font-size:36px;color:var(--signal)}
+#sky .error{color:var(--check)}
+
+/* The machine, with its readings */
+#drawing{display:block;width:100%;height:auto;overflow:visible}
+#drawing text{fill:#fff;font-size:22px;font-weight:600;text-anchor:middle}
+#drawing .name{fill:#e6f1f7;font-size:18px;font-weight:400}
+#drawing .stem{fill:none;stroke:var(--signal);stroke-width:2}
+#drawing .dot{fill:#fff;stroke:var(--signal);stroke-width:4;r:8px}
+#drawing .halo,#drawing .pill{visibility:hidden}
+#drawing .left text{text-anchor:start}
+#drawing .bad .halo{visibility:visible;fill:var(--coral);opacity:.4}
+#drawing .bad .pill{visibility:visible;fill:var(--lie)}
+#drawing .bad .dot{fill:var(--lie);stroke:#fff;r:12px}
+#drawing .bad .stem{stroke:#ffb3ab;stroke-width:2.5}
+#drawing .bad .name{fill:#fff}
+#drawing .bad .value{font-size:31px}
+#drawing .warn .pill{visibility:visible;fill:var(--check)}
+#drawing .warn .dot{fill:var(--check);stroke:#fff;r:11px}
+#drawing .warn .stem{stroke:var(--check);stroke-width:2.5}
+#drawing .warn text{fill:var(--ink)}
+#drawing .body{fill:#123549;stroke:#8fc0d4;stroke-width:2}
+#drawing .foot{stroke:#8fc0d4;stroke-width:16}
+#drawing .floor{stroke:#6fa3b8;stroke-width:4}
+#drawing use{fill:none;stroke:#cfe6f0;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+
+/* The cards. The blue light goes on behind them. */
+#cards{position:relative;margin-top:-118px;padding-top:28px;padding-bottom:48px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{min-width:0;padding:28px clamp(18px,2.2vw,32px) 30px;border-radius:18px;background:#fff;box-shadow:var(--shadow)}
+.stack{display:grid;gap:18px;align-content:start}
+.wide{grid-column:1/-1}
+.card h2{display:flex;align-items:center;gap:12px}
+.card h2 .icon{width:27px;height:27px;color:var(--blue)}
+.card p{color:var(--soft)}
+.card .error{color:#a3211a}
+.old .card>*{opacity:.6}
+.tall #evidence{align-self:start;position:sticky;top:24px}
+
+#together h2+p{margin-top:6px}
+#together table{width:100%;min-width:480px;margin-top:20px;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.scroll{overflow-x:auto}
+#together thead th{padding:0 0 10px;text-align:left;font-size:16px;font-weight:400;color:var(--soft)}
+#together thead th:nth-child(2){padding-right:20px}
+#together thead th>span{display:flex;justify-content:space-between}
+#together thead b{font-weight:600;color:var(--blue)}
+#together thead th:first-child{width:33%;padding-left:12px}
+#together thead th:last-child{width:27%}
+#together thead th:last-child>span{padding:0 6px}
+#together tbody th,#together tbody td{padding:0;border-bottom:1px solid var(--line)}
+#together tbody tr:last-child>*{border-bottom:0}
+#together tbody tr{cursor:pointer}
+#together tbody tr:hover>*{background:#f7fafc}
+#together tbody tr.picked>*{background:#eef4f8}
+#together tbody button{width:100%;min-height:68px;justify-content:flex-start;gap:10px;padding:6px 6px 6px 12px;border:0;border-radius:0;background:none;font-size:19px;font-weight:400;text-align:left;overflow-wrap:anywhere}
+#together tbody .icon{width:24px;height:24px;color:var(--blue)}
+#together .trend{padding-right:20px}
+.trend svg{display:block;width:100%;height:50px;overflow:visible}
+.trend polyline,.trend path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.trend path{stroke:var(--line)}
+.trend .said{stroke:var(--ink);stroke-width:1.25}
+.trend .meant{stroke:var(--blue);stroke-width:1.75;stroke-dasharray:6 4;visibility:hidden}
+.lane{position:relative;height:68px;background:linear-gradient(90deg,transparent 37.3%,#e1f1f9 37.3% 62.7%,transparent 62.7%)}
+.lane::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);background:var(--signal)}
+.lane i,.lane s{position:absolute;top:50%}
+.lane i{width:18px;height:18px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;border:5px solid var(--blue);transition:left .35s linear}
+.lane s{height:0;border-top:4px dotted var(--blue);transform:translateY(-50%);visibility:hidden}
+tr.out .lane s{visibility:visible}
+tr.sensor .lane i{width:24px;height:24px;background:var(--lie);border-color:#f3b3ad}
+tr.sensor .lane s{border-color:var(--lie)}
+#together tr.sensor button,#together tr.sensor .icon{color:var(--lie);font-weight:700}
+tr.sensor .said{stroke:var(--lie);stroke-width:1.75}
+tr.unsure .said{stroke:#a87900}
+tr.sensor .meant,tr.unsure .meant{visibility:visible}
+tr.unsure .lane i{width:24px;height:24px;background:#f2b705;border-color:#ffe39a}
+tr.unsure .lane s,tr.machine.out .lane s{border-color:#d09c00}
+tr.machine.out .lane i{background:#f2b705;border-color:#d09c00}
+#together tr.unsure button,#together tr.unsure .icon{color:#7a5600;font-weight:700}
+
+#evidence header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;min-height:48px;background:none;color:inherit;border:0}
+#evidence h2{overflow-wrap:anywhere}
+#numbers{display:flex;flex-wrap:wrap;gap:14px 32px;margin:20px 0 16px}
+#numbers dt{display:flex;align-items:center;gap:10px;font-size:17px;color:var(--soft)}
+#numbers dt::before{content:"";width:28px;border-top:3px var(--dash,solid) var(--k,currentColor)}
+#numbers dt.plain::before{display:none}
+#numbers dd{font-size:30px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums;color:var(--k,var(--ink))}
+#chart{display:block;width:100%;height:400px;overflow:visible}
+#chart text{font-size:16px;fill:var(--soft)}
+#chart .rule{stroke:var(--line)}
+#chart .limit{stroke:#d09c00;stroke-width:2;stroke-dasharray:3 5}
+#chart text.limit{fill:#7a5600;font-weight:600;stroke:#fff;stroke-width:5;stroke-dasharray:none;paint-order:stroke}
+#chart polyline{fill:none;stroke-width:2;stroke-linejoin:round}
+#chart polygon{fill:var(--lie);opacity:.1}
+#chartNote:empty{display:none}
+#chartNote{margin-top:10px;font-size:17px}
+
+/* Tests, settings and adding a machine */
+#pumpTest .stack{display:flex;flex-direction:column}
+#pumpTest .stack>button{margin-top:auto}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:end}
+output{font-weight:400;color:var(--soft)}
+#abilities{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:12px}
+#abilities li{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;border-radius:12px;background:#f1f6fa}
+#abilities .icon{color:var(--blue)}
+#abilities span{display:block;font-size:16px;color:var(--soft);overflow-wrap:anywhere;line-height:1.25}
+#abilities b{font-size:20px;font-weight:600}
+#limits{display:grid;gap:12px}
+#limits>div{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;align-items:center}
+#limits b{font-weight:600;overflow-wrap:anywhere}
+#limits>div:first-child{font-size:17px;font-weight:600}
+.facts li{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid var(--line)}
+.facts li:last-child{border:0}
+.points li{display:flex;gap:12px;padding:8px 0;color:var(--soft)}
+.points .icon{margin-top:2px;color:var(--true)}
+#addForm{display:grid;gap:24px}
+#addForm>*{min-width:0}
+#sensorRows,#sensorHead{min-width:900px}
+#sensorRows{display:grid;gap:12px}
+.sensorRow,#sensorHead{display:grid;grid-template-columns:2.1fr 1fr 1.55fr 1fr 1fr 132px;gap:14px;align-items:center}
+#sensorHead{margin-bottom:8px;font-size:17px;font-weight:600}
+.sensorRow label:first-child{position:relative}
+.sensorRow label:first-child .icon{position:absolute;left:14px;top:15px;color:var(--blue)}
+.sensorRow label:first-child input{padding-left:50px;font-weight:600}
+.sensorRow button{padding:0;border:0;color:#a3211a;gap:8px;font-size:17px}
+#notice{padding:16px 20px;border-radius:12px;background:#e1f1f9;color:var(--dark)}
+.end{justify-content:flex-end}
+
+/* Windows */
+dialog{width:min(620px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;border:0;border-radius:22px;color:var(--ink);box-shadow:0 30px 80px rgba(8,15,20,.55)}
+dialog::backdrop{background:rgba(13,38,55,.66)}
+dialog .sky{padding:20px 28px}
+dialog .sky h2{font-size:28px}
+dialog .body{display:grid;gap:20px;padding:24px 28px 28px}
+
+@media(prefers-reduced-motion:reduce){.lane i{transition:none}}
+@media(max-width:1180px){.grid,.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+  h1{font-size:42px}
+  header .wrap{gap:12px;padding-top:10px;padding-bottom:0}
+  header img[alt^=Thiqa]{width:56px;height:56px}
+  #who{gap:10px}
+  #sanadLink .icon{display:none}
+  #together tbody button{font-size:17px}
+  #person>span+span{display:none}
+  #logout{font-size:0;gap:0;min-width:32px}
+  #tabs{order:1;width:100%;gap:26px}
+  #machines{flex-wrap:nowrap;margin:0 calc(-1*clamp(18px,3.34vw,48px)) 18px;padding:2px clamp(18px,3.34vw,48px);overflow-x:auto}
+  #machines>*{flex:none}
+  .machine{max-width:270px}
+  #verdict{font-size:34px}
+  .pair,.fields{grid-template-columns:minmax(0,1fr)}
+  #limits>div{grid-template-columns:1fr 1fr}
+  #limits>div>b,#limits>div:first-child>span:first-child{grid-column:1/-1}
+  #limits>div:first-child>span:first-child{display:none}
+  #sensorHead{display:none}
+  #sensorRows{min-width:0;gap:20px}
+  .sensorRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .sensorRow .sr{position:static;width:auto;height:auto;clip-path:none}
+  .sensorRow label:first-child .icon{top:45px}
+  .sensorRow button{justify-self:start;align-self:end}
+  /* The numbers in the drawing would be too small here, so they become a list */
+  #drawing text,#drawing .pill,#drawing .stem{display:none}
+  #values.sr{position:static;width:auto;height:auto;clip-path:none;white-space:normal;display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:16px}
+  #values dt{font-size:16px;color:var(--pale)}
+  #values dd{font-size:21px;font-weight:600}
+  #values .bad dd{color:var(--coral)}
+  #values .warn dd{color:var(--check)}
+}

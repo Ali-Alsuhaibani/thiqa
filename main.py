@@ -10,6 +10,7 @@ from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, FiniteFloat, StringConstraints, model_validator
 
 import login
@@ -46,6 +47,7 @@ async def lifespan(app):
 
 app = FastAPI(title="Thiqa", lifespan=lifespan)
 app.include_router(login.router)
+app.mount("/static", StaticFiles(directory=HERE / "static"))
 
 
 @app.exception_handler(RequestValidationError)

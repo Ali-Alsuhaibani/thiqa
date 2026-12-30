@@ -4,740 +4,245 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
 <title>Thiqa - Which sensor can you trust?</title>
-<style>
-/* Steel, page and card colors are shared with Sanad. The electric blue is Thiqa's own. */
-:root{--bg:#dfe4e8;--steel:#1f3342;--deep:#14212b;--ink:#14212b;--soft:#3f4f5b;--line:#8a99a5;--faint:#d3dae0;
-  --signal:#3cc3f5;--blue:#0b6fa4;--lie:#c8372d;--check:#f2b705}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);text-align:center;font:20px/1.5 "Segoe UI",Tahoma,sans-serif}
-.wrap{max-width:1240px;margin:auto;padding:0 20px}
-header{background:var(--steel);color:#fff}
-header .wrap{display:flex;gap:18px;align-items:center;padding-top:18px;padding-bottom:14px;text-align:left}
-header img{flex:none}
-h1{margin:0;font-size:36px;line-height:1.15}
-header p{margin:4px 0 0;font-size:20px;color:#cfdbe4}
-#who{margin-left:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
-#who>*{width:auto}
-a.button{display:inline-block;padding:11px 14px;border-radius:4px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;text-decoration:none}
-a.button:hover{background:#eef2f5}
-#machines{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:14px}
-#machines>*{flex:0 1 285px}
-.machine{display:grid;gap:2px;align-content:start;background:#fff;color:var(--ink);border:1px solid var(--line);border-top:8px solid var(--c);--c:var(--line);font-weight:400;padding:12px}
-.machine:hover{background:#f2f6f9}
-.machine[aria-pressed=true]{background:#e4eef5;border-color:var(--blue);border-top-color:var(--c);box-shadow:0 0 0 2px var(--blue)}
-.machine b{font-size:24px;overflow-wrap:anywhere}
-.machine small{font-size:18px;color:var(--soft)}
-.machine span{font-weight:700;overflow-wrap:anywhere}
-.machine.ok{--c:var(--blue)}.machine.ok span{color:#0a5880}
-.machine.sensor{--c:var(--lie)}.machine.sensor span{color:#a92820}
-.machine.unsure,.machine.alarm,.machine.machine-fault{--c:var(--check)}.machine.unsure span,.machine.alarm span,.machine.machine-fault span{color:#7a5600}
-#add{margin-top:18px;width:auto;background:var(--signal);color:var(--ink)}
-#add:hover{background:#6fd4f8}
-#title{margin:30px 0 0;font-size:32px;overflow-wrap:anywhere}
-#place{margin:0;color:var(--soft)}
-progress{width:min(560px,100%);height:26px;accent-color:var(--blue)}
-summary{cursor:pointer;font-size:24px;font-weight:700;padding:4px}
-details[open]>summary{margin-bottom:14px}
-.steps{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:18px}
-.steps>div{display:grid;gap:12px;align-content:start}
-pre{direction:ltr;text-align:left;margin:0;background:var(--deep);color:#fff;padding:14px;border-radius:4px;overflow:auto;font:17px/1.5 Consolas,monospace}
-.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:16px}
-.actions>*{width:auto}
-#testing{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:center;background:#fdf3cf;border:2px solid var(--check);padding:14px 20px}
-#testing b,#testing span{display:block}
-#testing b{font-size:22px}
-#testing button{width:auto}
-#ownTest .controls{align-items:end}
-button:disabled{background:var(--faint);color:var(--soft);cursor:default}
-button.danger{background:#fff;color:#a92820;border:1px solid var(--lie)}
-button.danger:hover{background:#fae0de}
-input{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:4px;text-align:center;font-weight:400}
-input[type=file]{padding:8px}
-.error{color:#a92820;font-weight:600;margin:0}
-.error:empty{display:none}
-dialog{width:min(1040px,calc(100% - 24px));max-height:calc(100% - 24px);border:0;border-radius:6px;padding:26px;color:var(--ink);text-align:center}
-dialog::backdrop{background:#14212bb3}
-dialog p{margin:6px 0 14px}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
-.sensorRow{display:grid;grid-template-columns:2.2fr 1fr 1.7fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:10px}
-.sensorRow label{font-size:17px}
-.sensorRow+.sensorRow label span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.sensorRow button{width:auto}
-#notice{font-size:19px}
-#limitsBox{margin-bottom:26px}
-#limits{display:grid;gap:10px;max-width:640px;margin:auto}
-#limits>div{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;align-items:end}
-#limits b{padding-bottom:11px;overflow-wrap:anywhere}
-#abilities{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 22px;padding:0;list-style:none}
-#abilities li{flex:0 1 210px;border:1px solid var(--faint);border-radius:4px;padding:10px}
-#abilities b{display:block;font-size:22px}
-#pulse{display:block;width:100%;height:46px;background:var(--deep)}
-h2{margin:0;font-size:26px}
-section{background:#fff;border-radius:6px;padding:22px;margin-top:20px}
-section>p{margin:2px 0 16px;color:var(--soft)}
-.two{display:grid;grid-template-columns:5fr 7fr;gap:20px}
-#room{display:flex;flex-direction:column}
-#roomState{font-size:28px;font-weight:700;padding:12px;border-radius:4px;background:#e4eef5;color:#0a5880}
-#roomState.bad{background:#fae0de;color:#a92820}
-#readings{flex:1;display:grid;align-content:space-evenly;gap:12px;margin-top:10px}
-.reading{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:22px;align-items:baseline}
-.reading b{font-size:26px;font-variant-numeric:tabular-nums}
-.bar{grid-column:1/-1;position:relative;height:12px;border-radius:6px;background:var(--faint)}
-.bar i{display:block;height:100%;border-radius:6px;background:var(--blue)}
-.bar.over i{background:var(--lie)}
-.bar s{position:absolute;top:-5px;width:4px;height:22px;background:var(--lie)}
-#room .hint{margin:12px 0 0;font-size:18px}
-#room.old,#finder.old{opacity:.6}
-#finder{background:var(--steel);color:#fff;border-bottom:8px solid var(--c);--c:var(--signal)}
-#finder>p{color:#cfdbe4}
-#finder.sensor{--c:#ff7a6e}#finder.unsure,#finder.machine{--c:var(--check)}
-#verdict{font-size:32px;font-weight:700;line-height:1.2;color:var(--c)}
-#why{min-height:60px;max-width:60ch;margin:8px auto 0;font-size:21px}
-#todo{margin:6px auto 0;min-height:30px;font-weight:700}
-#finder #sanad{margin:6px auto 0;min-height:30px;color:#cfdbe4}
-#line{display:block;width:100%;max-width:680px;margin:10px auto 0}
-#line text{fill:#fff;font-size:22px}
-#line .value{font-size:24px;font-weight:700;text-anchor:end}
-#line .end{fill:#cfdbe4;font-size:19px;text-anchor:middle}
-#line .mid{fill:var(--signal);font-size:20px;font-weight:600;text-anchor:middle}
-.rule{stroke:#35505f;stroke-width:1.5}
-.band{fill:var(--signal);opacity:.13}
-.center{stroke:var(--signal);stroke-width:4}
-.away{stroke:var(--signal);stroke-width:4;stroke-dasharray:3 10;stroke-linecap:round;visibility:hidden}
-.dot{fill:#fff;stroke:var(--signal);stroke-width:6;transition:cx .35s linear}
-.row.out .away{visibility:visible}
-.row.sensor .dot{fill:var(--lie);stroke:#ff9d94;r:20px}
-.row.sensor .away{stroke:#ff7a6e}
-#line .row.sensor text{fill:#ff9d94;font-weight:700}
-.row.unsure .dot,.row.machine.out .dot{fill:var(--check);stroke:#ffe08a}
-.row.unsure .dot{r:20px}
-.row.unsure .away,.row.machine .away{stroke:var(--check)}
-#line .row.unsure text{fill:var(--check);font-weight:700}
-@media(prefers-reduced-motion:reduce){.dot{transition:none}}
-.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 28px}
-.controls>div{display:grid;gap:12px;align-content:start}
-.controls+.controls{margin-top:22px;padding-top:20px;border-top:2px solid var(--bg);align-items:end}
-h3{margin:0;font-size:22px}
-label{display:grid;gap:4px;font-weight:600;font-size:18px}
-select,button{font:inherit;width:100%;padding:11px 14px;border-radius:4px;text-align:center}
-select{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:400;font-size:20px}
-button{border:0;cursor:pointer;font-weight:600;background:var(--steel);color:#fff}
-button:hover{background:#2c475b}
-button.attack{background:var(--lie);font-size:23px;padding:16px}
-button.attack:hover{background:#a92820}
-button.repair{background:var(--signal);color:var(--ink)}
-button.repair:hover{background:#6fd4f8}
-button.plain{background:#fff;color:var(--ink);border:1px solid var(--line)}
-button.plain:hover{background:#eef2f5}
-input[type=range]{width:100%;height:34px;accent-color:var(--blue)}
-:focus-visible{outline:3px solid #4aa3df;outline-offset:2px}
-#chart{display:block;width:100%;height:280px}
-.key{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:center;margin-bottom:10px}
-.key span::before{content:"";display:inline-block;width:30px;border-top:5px var(--s,solid) var(--k);margin-right:8px;vertical-align:5px}
-.pick{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0}
-.pick>*{width:auto}
-#offline{margin:0;background:var(--lie);color:#fff;padding:10px}
-.end{height:40px}
-@media(max-width:900px){.two,.controls,.steps,.pair{grid-template-columns:1fr}.sensorRow{grid-template-columns:1fr 1fr;border-bottom:2px solid var(--bg);padding-bottom:14px}.sensorRow+.sensorRow label span{position:static;width:auto;height:auto;clip-path:none}header .wrap{flex-wrap:wrap}#who{margin-left:0;justify-content:flex-start}.two{gap:0}section{padding:18px 14px}h1{font-size:30px}header img{width:84px;height:84px}}
-</style>
 </head>
 <body>
-<p id="offline" role="alert" hidden>The app is not running. Start it with: uvicorn main:app</p>
+<p id="offline" role="alert" hidden></p>
 <header><div class="wrap">
-  <img src="/logo.svg" alt="Thiqa ثقة" width="116" height="116">
-  <div><h1>Sensor lie detector</h1><p>When one sensor lies, the others give it away.</p></div>
-  <div id="who"><span id="user"></span><a class="button" id="sanadLink" href="#">Open Sanad</a><button class="plain" id="logout">Log out</button></div>
-</div>
-<canvas id="pulse" aria-hidden="true"></canvas></header>
-<div class="wrap">
-  <section>
-    <h2>Machines</h2>
-    <div id="machines"></div>
-    <button id="add" hidden>Add a machine</button>
-  </section>
+  <img src="/logo.svg" alt="Thiqa ثقة" width="76" height="76">
+  <nav id="tabs" aria-label="Pages">
+    <button data-view="live"><svg class="icon"><use href="/static/icons.svg#live"/></svg>Live</button>
+    <button data-view="tests" hidden><svg class="icon"><use href="/static/icons.svg#tests"/></svg>Tests</button>
+    <button data-view="settings"><svg class="icon"><use href="/static/icons.svg#settings"/></svg>Settings</button>
+  </nav>
+  <div id="who">
+    <a class="button" id="sanadLink" href="#"><img src="/static/sanad.svg" alt="" width="34" height="34">Open Sanad<svg class="icon"><use href="/static/icons.svg#out"/></svg></a>
+    <div id="person"><span id="initials" aria-hidden="true"></span><span><b id="user"></b><small id="role"></small></span></div>
+    <button id="logout"><svg class="icon"><use href="/static/icons.svg#logout"/></svg>Log out</button>
+  </div>
+</div></header>
 
-  <h2 id="title"></h2>
-  <p id="place"></p>
-
-  <section id="learning" hidden>
-    <h2>Thiqa is learning this machine</h2>
-    <p>Run the machine as usual, at all its normal speeds and loads. It must be healthy while Thiqa learns.</p>
-    <progress id="progress" max="1"></progress>
-    <p id="progressText" role="status"></p>
-    <p class="error" id="learnError" role="alert"></p>
-    <div id="fileBox">
-      <h3>Already have old readings?</h3>
-      <p id="fileHelp"></p>
-      <div class="actions"><input type="file" id="file" accept=".csv,text/csv" aria-label="CSV file"><button id="sendFile">Learn from this file</button></div>
-      <p class="error" id="fileError" role="alert"></p>
+<div class="sky" id="sky">
+  <div class="wrap">
+    <div id="machines" role="group" aria-label="Machines">
+      <button id="add" hidden><svg class="icon"><use href="/static/icons.svg#plus"/></svg>Add a machine</button>
     </div>
-  </section>
 
-  <section id="waiting" hidden>
-    <h2>Ready</h2>
-    <p>Thiqa has learned this machine and is waiting for its readings.</p>
-  </section>
+    <div id="live" data-for="live">
+      <div id="words">
+        <div><h1 class="title" dir="auto"></h1><p class="place" dir="auto"></p></div>
+        <div id="testing" role="status" hidden>
+          <div><b id="testingTitle"></b><span>The real readings are still watched. If they show a problem, the test ends.</span></div>
+          <button id="stopTest">Stop the test</button>
+        </div>
+        <div class="says" id="room" role="status">
+          <small>What the control room sees</small>
+          <div><svg class="icon"><use id="roomIcon"/></svg><strong id="roomState"></strong></div>
+        </div>
+        <div class="says" id="finder" role="status">
+          <small>What Thiqa finds</small>
+          <div><svg class="icon"><use id="finderIcon"/></svg><strong id="verdict"></strong></div>
+        </div>
+        <div id="learning">
+          <h2>Thiqa is learning this machine</h2>
+          <p>Run it as usual, at all its normal speeds and loads. It must be healthy while Thiqa learns.</p>
+          <progress id="progress" max="1" aria-labelledby="progressText"></progress>
+          <p id="progressText" role="status"></p>
+          <p class="error" id="learnError" role="alert"></p>
+        </div>
+        <div id="waiting">
+          <h2>Ready</h2>
+          <p>Thiqa has learned this machine and is waiting for its readings.</p>
+        </div>
+        <p id="why"></p>
+        <p id="todo"></p>
+        <p id="sanad" role="status"></p>
+        <div class="actions">
+          <a class="button main" id="order" href="#" hidden></a>
+          <button class="ghost" id="goTest" hidden><svg class="icon"><use href="/static/icons.svg#tests"/></svg><span></span></button>
+        </div>
+      </div>
+      <div id="picture">
+        <svg id="drawing" aria-hidden="true"></svg>
+        <dl class="sr" id="values"></dl>
+      </div>
+    </div>
 
-  <section id="testing" role="status" hidden>
-    <div><b id="testingTitle"></b><span>The real readings are still watched. If they show a problem, the test ends.</span></div>
-    <button class="plain" id="stopTest">Stop the test</button>
-  </section>
+    <div data-for="tests" hidden>
+      <h1>Tests</h1>
+      <p class="lead" id="testLead"></p>
+      <p class="finds" role="status"><span>Thiqa now: <b id="findsNow"></b></span><button class="ghost" id="seeLive">See it live</button></p>
+    </div>
 
-  <div class="two" id="watch">
-    <section id="room">
-      <h2>What the control room sees</h2>
-      <p>An ordinary alarm looks at each reading alone.</p>
-      <div id="roomState" role="status"></div>
-      <div id="readings"></div>
-      <p class="hint">A red mark is an alarm limit.</p>
+    <div data-for="settings" hidden>
+      <h1>Settings</h1>
+      <p class="lead" id="addedBy"></p>
+    </div>
+
+    <div data-for="add" hidden>
+      <h1>Add a machine</h1>
+      <p class="lead">Choose sensors that depend on each other, such as speed, current and temperature. Thiqa compares them, so it needs 3 to 12.</p>
+    </div>
+  </div>
+  <canvas id="pulse" aria-hidden="true"></canvas>
+</div>
+
+<main class="wrap" id="cards">
+  <div class="grid" id="watch" data-for="live">
+    <section class="card" id="together">
+      <h2>Do the sensors move together?</h2>
+      <p>When the machine changes, all its sensors should change with it.<br>Choose one to see it up close.</p>
+      <div class="scroll"><table>
+        <thead><tr><th scope="col">Sensor</th><th scope="col"><span><span>120 readings ago</span><span>Now</span></span></th><th scope="col"><span><span>Low</span><b>Agrees</b><span>High</span></span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
     </section>
-    <section id="finder">
-      <h2>What Thiqa finds</h2>
-      <p>It asks every sensor about the others.</p>
-      <div role="status"><div id="verdict"></div><p id="why"></p><p id="todo"></p></div>
-      <p id="sanad" role="status"></p>
-      <svg id="line" viewBox="0 0 640 530" role="img" aria-label="Each sensor is a dot. It stays on the middle line while the others agree with it."></svg>
+    <section class="card" id="evidence" aria-labelledby="pickedName">
+      <header>
+        <h2><svg class="icon"><use id="pickedIcon"/></svg><span id="pickedName" dir="auto"></span></h2>
+        <button id="truth" aria-pressed="false"><svg class="icon"><use href="/static/icons.svg#eye"/></svg><span>Show the truth</span></button>
+      </header>
+      <dl id="numbers"></dl>
+      <svg id="chart" role="img" aria-label="The last readings of this sensor"></svg>
+      <p id="chartNote"></p>
     </section>
   </div>
 
-  <section id="evidence">
-    <h2>The evidence</h2>
-    <div class="pick">
-      <select id="chartSensor" aria-label="Sensor in the chart"></select>
-      <button id="truth" class="plain" aria-pressed="false">Show the truth</button>
-    </div>
-    <div class="key"><span style="--k:var(--ink)">What the sensor says</span><span style="--k:var(--blue);--s:dashed">What the others say it should be</span><span id="truthKey" style="--k:var(--lie);--s:dotted" hidden>The truth, known only in a simulation</span></div>
-    <canvas id="chart" role="img" aria-label="The sensor's readings over the last two minutes"></canvas>
-  </section>
-  <section id="test" hidden><details>
-    <summary>Test Thiqa on this pump</summary>
-    <p>This pump is a simulation. Break it, and see what Thiqa says.</p>
-    <div class="controls">
-      <div>
-        <h3>Attack</h3>
-        <button class="attack" id="attack">Hide an overheating motor</button>
-        <div>Replays old temperature readings, stops the cooling and runs the pump at full speed.</div>
-      </div>
-      <div>
-        <h3>Break a sensor</h3>
-        <label>Sensor <select id="sensor"></select></label>
-        <label>Problem <select id="kind">
-          <option value="offset_low">Reads too low</option><option value="offset_high">Reads too high</option>
-          <option value="drift">Slowly drifts away</option><option value="stuck">Stuck on one value</option>
-          <option value="noisy">Jumps around</option><option value="replay">Repeats old readings</option>
-        </select></label>
-        <button id="breakSensor">Break this sensor</button>
-      </div>
-      <div>
-        <h3>Break the machine</h3>
-        <label>Problem <select id="machine">
-          <option value="worn_bearing">Worn bearing</option><option value="blocked_inlet">Blocked inlet</option>
-          <option value="blocked_cooling">Blocked cooling</option>
-        </select></label>
-        <button id="breakMachine">Break the machine</button>
-        <div>The sensors stay honest, so none of them should be blamed.</div>
-      </div>
-    </div>
-    <div class="controls">
-      <label>Pump speed <input type="range" id="speed" min="0.4" max="1" step="0.05"></label>
-      <label>Valve opening <input type="range" id="valve" min="0.3" max="1" step="0.05"></label>
-      <button id="reset" class="repair">Repair everything</button>
-    </div>
-  </details></section>
+  <div class="grid" id="connect" data-for="live">
+    <section class="card stack">
+      <h2><svg class="icon"><use href="/static/icons.svg#code"/></svg>How the machine sends its readings</h2>
+      <p>Send all the sensors together, once a second. Use the key you got when the machine was added.</p>
+      <pre class="sample"></pre>
+    </section>
+    <section class="card stack" id="fileBox">
+      <h2><svg class="icon"><use href="/static/icons.svg#file"/></svg>Already have old readings?</h2>
+      <p id="fileHelp"></p>
+      <input type="file" id="file" accept=".csv,text/csv" aria-label="CSV file">
+      <p class="error" id="fileError" role="alert"></p>
+      <div class="actions"><button class="main" id="sendFile">Learn from this file</button></div>
+    </section>
+  </div>
 
-  <section id="ownTest" hidden><details>
-    <summary>Test Thiqa on this machine</summary>
-    <p>Thiqa changes the readings of one sensor on this page only, to see if it finds the lie. The machine is not touched, and nothing is sent to Sanad.</p>
-    <div class="controls">
+  <div class="grid three" id="pumpTest" data-for="tests" hidden>
+    <section class="card stack">
+      <h2><svg class="icon"><use href="/static/icons.svg#attack"/></svg>Attack</h2>
+      <p>Replays old temperature readings, stops the cooling and runs the pump at full speed.</p>
+      <button class="attack" id="attack">Hide an overheating motor</button>
+    </section>
+    <section class="card stack">
+      <h2><svg class="icon"><use href="/static/icons.svg#sensor"/></svg>Break a sensor</h2>
+      <label>Sensor <select id="sensor"></select></label>
+      <label>Problem <select id="kind">
+        <option value="offset_low">Reads too low</option><option value="offset_high">Reads too high</option>
+        <option value="drift">Slowly drifts away</option><option value="stuck">Stuck on one value</option>
+        <option value="noisy">Jumps around</option><option value="replay">Repeats old readings</option>
+      </select></label>
+      <button class="dark" id="breakSensor">Break this sensor</button>
+    </section>
+    <section class="card stack">
+      <h2><svg class="icon"><use href="/static/icons.svg#wrench"/></svg>Break the machine</h2>
+      <p>The sensors stay honest, so none of them should be blamed.</p>
+      <label>Problem <select id="machine">
+        <option value="worn_bearing">Worn bearing</option><option value="blocked_inlet">Blocked inlet</option>
+        <option value="blocked_cooling">Blocked cooling</option>
+      </select></label>
+      <button class="dark" id="breakMachine">Break the machine</button>
+    </section>
+    <section class="card wide">
+      <div class="fields">
+        <label><span>Pump speed <output id="speedText"></output></span><input type="range" id="speed" min="0.4" max="1" step="0.05"></label>
+        <label><span>Valve opening <output id="valveText"></output></span><input type="range" id="valve" min="0.3" max="1" step="0.05"></label>
+        <button class="main" id="reset"><svg class="icon"><use href="/static/icons.svg#restart"/></svg>Repair everything</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid" id="ownTest" data-for="tests" hidden>
+    <section class="card stack">
+      <h2><svg class="icon"><use href="/static/icons.svg#sensor"/></svg>Make one sensor lie</h2>
       <label>Sensor <select id="testSensor"></select></label>
       <label>Problem <select id="testKind"></select></label>
-      <label id="sizeLabel"><span id="sizeText">Wrong by</span> <input id="testSize" inputmode="decimal" autocomplete="off"></label>
-    </div>
-    <p class="error" id="testError" role="alert"></p>
-    <div class="actions"><button id="startTest">Start the test</button></div>
-  </details></section>
+      <label id="sizeLabel"><span id="sizeText">Wrong by</span><input id="testSize" inputmode="decimal" autocomplete="off"></label>
+      <p class="error" id="testError" role="alert"></p>
+      <div class="actions"><button class="main" id="startTest">Start the test</button></div>
+    </section>
+    <section class="card stack">
+      <h2>Your machine is safe</h2>
+      <ul class="points">
+        <li><svg class="icon"><use href="/static/icons.svg#check"/></svg>The readings change on this page only. The machine is not touched.</li>
+        <li><svg class="icon"><use href="/static/icons.svg#check"/></svg>Nothing is sent to Sanad.</li>
+        <li><svg class="icon"><use href="/static/icons.svg#check"/></svg>The real readings are still watched. If they show a problem, the test ends.</li>
+      </ul>
+    </section>
+  </div>
 
-  <section id="settings" hidden><details>
-    <summary>Connection and settings</summary>
-    <p id="addedBy"></p>
-    <div id="abilityBox"><h3>How large an error can Thiqa notice?</h3><p>If one sensor alone is wrong by more than about this much, Thiqa notices.</p><ul id="abilities"></ul></div>
-    <div id="limitsBox"><h3>Alarm limits</h3><p>If a reading stays past its alarm for three readings in a row, Thiqa opens an urgent order in Sanad. Leave a box empty for no alarm.</p>
+  <div class="grid" data-for="settings" hidden>
+    <section class="card stack" id="abilityBox">
+      <h2><svg class="icon"><use href="/static/icons.svg#ruler"/></svg>How large an error can Thiqa notice?</h2>
+      <p>If one sensor alone is wrong by more than about this much, Thiqa notices.</p>
+      <ul id="abilities"></ul>
+    </section>
+    <section class="card stack" id="limitsBox">
+      <h2><svg class="icon"><use href="/static/icons.svg#bell"/></svg>Alarm limits</h2>
+      <p id="limitsHelp"></p>
       <div id="limits"></div>
       <p class="error" id="limitsError" role="alert"></p>
-      <div class="actions"><button class="plain" id="saveLimits">Save the limits</button></div></div>
-    <h3>How the machine sends its readings</h3>
-    <p>Send all the sensors together, once a second. Use the key you got when the machine was added.</p>
-    <pre id="sample"></pre>
-    <div class="actions" id="manage">
-      <button class="plain" id="newKey">Make a new key</button>
-      <button class="plain" id="learnAgain">Learn again</button>
-      <button class="danger" id="remove">Remove this machine</button>
-    </div>
-  </details></section>
+      <div class="actions"><button class="main" id="saveLimits">Save the limits</button></div>
+    </section>
+    <section class="card stack ownOnly">
+      <h2><svg class="icon"><use href="/static/icons.svg#code"/></svg>How the machine sends its readings</h2>
+      <p>Send all the sensors together, once a second. Use the key you got when the machine was added.</p>
+      <pre class="sample"></pre>
+    </section>
+    <section class="card stack ownOnly" id="manage">
+      <h2><svg class="icon"><use href="/static/icons.svg#key"/></svg>This machine</h2>
+      <p>A new key replaces the old one at once. Learn again after a repair that changed how the machine runs.</p>
+      <div class="actions">
+        <button id="newKey">Make a new key</button>
+        <button id="learnAgain">Learn again</button>
+        <button class="danger" id="remove"><svg class="icon"><use href="/static/icons.svg#trash"/></svg>Remove this machine</button>
+      </div>
+    </section>
+  </div>
 
-  <div class="end"></div>
-</div>
-
-<dialog id="addDialog" aria-labelledby="addTitle">
-  <h2 id="addTitle">Add a machine</h2>
-  <p>Choose sensors that depend on each other, such as speed, current and temperature. Thiqa compares them, so it needs 3 to 12.</p>
-  <form id="addForm">
+  <form class="card" id="addForm" data-for="add" hidden>
     <div class="pair">
       <label>Machine name <input name="name" maxlength="100" dir="auto" required></label>
       <label>Location <input name="location" maxlength="100" dir="auto" placeholder="Optional"></label>
     </div>
-    <div id="sensorRows"></div>
+    <div class="scroll">
+      <div id="sensorHead" aria-hidden="true"><span>Sensor</span><span>Unit</span><span>Dangerous when</span><span>Low alarm</span><span>High alarm</span></div>
+      <div id="sensorRows"></div>
+    </div>
+    <div class="actions">
+      <button type="button" id="addSensor"><svg class="icon"><use href="/static/icons.svg#plus"/></svg>Add a sensor</button>
+      <button type="button" id="example">Use the example</button>
+    </div>
     <p id="notice">A reading on the dangerous side is treated as a warning, never as a lie. The alarms are optional. If a reading stays past its alarm for three readings in a row, Thiqa opens an urgent order in Sanad.</p>
     <p class="error" id="addError" role="alert"></p>
-    <div class="actions">
-      <button type="button" class="plain" id="addSensor">Add a sensor</button>
-      <button type="button" class="plain" id="example">Use the example</button>
-      <button type="button" class="plain" id="cancelAdd">Cancel</button>
-      <button>Add this machine</button>
+    <div class="actions end">
+      <button type="button" id="cancelAdd">Cancel</button>
+      <button class="main">Add this machine</button>
     </div>
   </form>
-</dialog>
+</main>
 
 <dialog id="keyDialog" aria-labelledby="keyTitle">
-  <h2 id="keyTitle">The key of this machine</h2>
-  <p>Copy it now. Thiqa does not store it, so it cannot be shown again. Anyone who has it can send readings as this machine.</p>
-  <pre id="key"></pre>
-  <div class="actions"><button id="copyKey">Copy the key</button><button class="plain" id="closeKey">Close</button></div>
+  <div class="sky"><h2 id="keyTitle">The key of this machine</h2></div>
+  <div class="body">
+    <p>Copy it now. Thiqa does not store it, so it cannot be shown again. Anyone who has it can send readings as this machine.</p>
+    <pre id="key"></pre>
+    <div class="actions end"><button id="closeKey">Close</button><button class="main" id="copyKey">Copy the key</button></div>
+  </div>
 </dialog>
-<script>
-const $ = id => document.getElementById(id);
-const MIDDLE = 372, LIMIT = 48;  // LIMIT: how wide normal is on each side of the line
-let me, state, machines = [], selected = 0, builtFor = "", rows = {}, cells = {};
-let testError = "", showTruth = false, picked = "", lastSensor = null;
-
-function el(tag, text, parent, className = "") {
-  const node = document.createElement(tag);
-  node.textContent = text;  // what people type never runs as HTML
-  if (className) node.className = className;
-  parent.append(node);
-  return node;
-}
-
-function svg(tag, attrs, parent, text = "") {
-  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-  node.textContent = text;
-  parent.append(node);
-  return node;
-}
-
-function setText(node, text) { if (node.textContent !== text) node.textContent = text; }
-const isManager = () => ["engineer", "supervisor"].includes(me.role);
-const show = (sensor, value) => `${value.toFixed(sensor.digits)} ${sensor.unit}`.trim();
-
-// Number fields show Arabic digits on some computers, so these are text fields. Both kinds of digits work.
-function readNumber(node) {
-  const text = node.value.trim().replace(/[٠-٩]/g, digit => "٠١٢٣٤٥٦٧٨٩".indexOf(digit)).replace(/[٫,]/, ".");
-  if (text !== "" && !Number.isFinite(Number(text))) throw new Error(`${node.value} is not a number.`);
-  return text === "" ? null : Number(text);
-}
-
-// --- Talking to the app ---
-async function api(url, method = "GET", body, type = "application/json") {
-  const res = await fetch(url, {method, headers: body === undefined ? {} : {"Content-Type": type},
-    body: body === undefined ? undefined : type === "application/json" ? JSON.stringify(body) : body});
-  if (res.status === 401) { location.href = "/login"; throw new Error("Please log in"); }
-  const data = await res.json().catch(() => ({}));
-  if (res.ok) return data;
-  const detail = data.detail, first = Array.isArray(detail) && detail[0];
-  const error = new Error(typeof detail === "string" ? detail : first ? first.msg.replace("Value error, ", "") : "This did not work. Try again.");
-  error.answered = true;
-  error.status = res.status;
-  throw error;
-}
-
-// --- The list of machines ---
-function drawMachines() {
-  const box = $("machines");
-  while (box.children.length > machines.length) box.lastChild.remove();
-  machines.forEach((m, i) => {
-    let card = box.children[i];
-    if (!card) {
-      card = el("button", "", box);
-      for (const tag of ["b", "small", "span"]) el(tag, "", card).dir = "auto";
-    }
-    card.className = "machine " + (m.status === "machine" ? "machine-fault" : m.status);
-    card.setAttribute("aria-pressed", m.id === selected);
-    card.onclick = () => choose(m.id);
-    setText(card.children[0], m.name);
-    setText(card.children[1], [m.location, m.simulated && "Simulation"].filter(Boolean).join(", ") || "No location");
-    setText(card.children[2], m.title);
-  });
-}
-
-function choose(id) {
-  selected = id;
-  testError = "";
-  lastSensor = null;
-  drawMachines();
-  refresh();
-}
-
-// --- Parts that are made once for each machine ---
-function build() {
-  picked = (state.sensors.find(s => s.name === "Temperature") || state.sensors[0]).name;
-  rows = {}; cells = {};
-  for (const id of ["line", "readings", "chartSensor", "abilities"]) $(id).replaceChildren();
-  const height = 54 + 78 * state.sensors.length;
-  $("line").setAttribute("viewBox", `0 0 700 ${height + 8}`);
-  svg("text", {x: MIDDLE, y: 20, class: "mid"}, $("line"), "What the others expect");
-  svg("text", {x: MIDDLE - 158, y: 46, class: "end"}, $("line"), "Too low");
-  svg("text", {x: MIDDLE + 158, y: 46, class: "end"}, $("line"), "Too high");
-  svg("rect", {x: MIDDLE - LIMIT, y: 34, width: 2 * LIMIT, height: height - 34, class: "band"}, $("line"));
-  svg("path", {d: `M${MIDDLE} 34V${height}`, class: "center"}, $("line"));
-  state.sensors.forEach((sensor, i) => {
-    const {name} = sensor, y = 93 + i * 78, group = svg("g", {class: "row"}, $("line"));
-    if (i) svg("path", {d: `M0 ${y - 39}H700`, class: "rule"}, group);
-    svg("title", {}, group, name);
-    svg("text", {x: 4, y: y + 8}, group, name.length > 17 ? name.slice(0, 16) + "…" : name);
-    rows[name] = {group, away: svg("path", {class: "away"}, group), dot: svg("circle", {cx: MIDDLE, cy: y, r: 16, class: "dot"}, group),
-      value: svg("text", {x: 696, y: y + 8, class: "value"}, group), y};
-
-    const row = el("div", "", $("readings"), "reading");
-    el("span", name, row).dir = "auto";
-    const value = el("b", "", row), bar = el("div", "", row, "bar"), fill = el("i", "", bar);
-    for (const limit of [sensor.low_limit, sensor.high_limit]) {
-      if (limit !== null && limit >= 0 && limit <= sensor.full) el("s", "", bar).style.left = 100 * limit / sensor.full + "%";
-    }
-    cells[name] = {value, bar, fill};
-    $("chartSensor").add(new Option(name, name));
-    if (name in state.error_noticed) {
-      const item = el("li", "", $("abilities"));
-      el("span", name, item).dir = "auto";
-      el("b", show(sensor, state.error_noticed[name]), item);
-    }
-  });
-  $("chartSensor").value = picked;
-  $("limits").replaceChildren();
-  for (const sensor of state.sensors) {
-    const row = el("div", "", $("limits"));
-    el("b", sensor.unit ? `${sensor.name} (${sensor.unit})` : sensor.name, row).dir = "auto";
-    for (const [text, key] of [["Low alarm", "low"], ["High alarm", "high"]]) {
-      const input = el("input", "", el("label", text, row));
-      Object.assign(input, {inputMode: "decimal", autocomplete: "off", value: sensor[key + "_limit"] ?? ""});
-      input.dataset.sensor = sensor.name;
-      input.dataset.key = key;
-    }
-  }
-  $("testSensor").replaceChildren(...state.sensors.map(s => new Option(s.name, s.name)));
-  $("testSensor").value = state.sensors.at(-1).name;
-  suggestSize();
-  document.querySelector("#room .hint").hidden = !state.sensors.some(s => s.low_limit !== null || s.high_limit !== null);
-  $("sample").textContent = `import requests
-
-requests.post("${location.origin}/readings",
-    headers={"X-Machine-Key": "the key"},
-    json={"readings": [{
-${state.sensors.map(s => `        ${JSON.stringify(s.name)}: 0.0,`).join("\n")}
-    }]})`;
-}
-
-// --- Drawing ---
-function draw() {
-  const {status, simulated} = state;
-  const key = [state.id, state.learning, state.sensors.map(s => [s.name, s.digits, s.full, s.low_limit, s.high_limit])].join();
-  if (key !== builtFor) { build(); builtFor = key; }
-  setText($("title"), state.name);
-  setText($("place"), [state.location, simulated && "Simulation"].filter(Boolean).join(", "));
-  const live = state.history.length > 0;
-  $("learning").hidden = !state.learning;
-  $("waiting").hidden = status !== "waiting";
-  $("watch").hidden = $("evidence").hidden = !live;
-  $("test").hidden = !simulated || !isManager();
-  $("settings").hidden = simulated;
-  $("ownTest").hidden = simulated || !live || !isManager();
-  // This page is read from the disk each time, but the app only when it starts
-  const cannotTest = state.cannot_test ?? "Thiqa was updated, but it is still running the old version. Stop it with Ctrl+C, then start it again.";
-  $("startTest").disabled = Boolean(cannotTest);
-  setText($("testError"), cannotTest || testError);
-  $("testing").hidden = !state.test;
-  $("stopTest").hidden = !isManager();
-  if (state.test) setText($("testingTitle"), `Test by ${state.test.user}: Thiqa is changing the ${state.test.sensor} readings`);
-  const hasTruth = simulated || Boolean(state.test);
-  setText($("truthKey"), simulated ? "The truth, known only in a simulation" : "What the machine really sent");
-  $("manage").hidden = $("fileBox").hidden = !isManager();
-  $("abilityBox").hidden = state.learning;
-  $("limitsBox").hidden = !isManager();
-  $("truth").hidden = !hasTruth;
-  $("truthKey").hidden = !hasTruth || !showTruth;
-  setText($("addedBy"), "Added by " + state.added_by + ".");
-  if (state.learning) {
-    $("progress").value = state.learned / state.needed;
-    setText($("progressText"), state.learned ? `${state.learned} of ${state.needed} readings` : "No readings yet. The machine sends them with its key.");
-    setText($("learnError"), status === "alarm" ? [...state.words, state.sanad].join(" ") : state.problem);
-    setText($("fileHelp"), `Send a CSV file of at least ${state.file_needs} readings from a healthy machine, one line a second. The first line has the sensor names: ${state.sensors.map(s => s.name).join(", ")}`);
-  }
-  if (live) drawReadings();
-  else $("pulse").width = $("pulse").width;
-}
-
-function drawReadings() {
-  const now = state.history.at(-1), verdict = state.verdict, old = state.status === "no_signal";
-  const over = state.sensors.filter(s => now.reported[s.name] > (s.high_limit ?? Infinity) || now.reported[s.name] < (s.low_limit ?? -Infinity)).map(s => s.name);
-  setText($("roomState"), old ? "No signal" : over.length ? "Alarm: " + over.join(", ") : "Everything is normal");
-  $("roomState").className = over.length || old ? "bad" : "";
-  $("room").className = old ? "old" : "";
-  // The alarm is real: the reading is over its limit, and Thiqa does not doubt it
-  const alarm = state.status === "alarm";
-  $("finder").className = old ? "old" : alarm ? "unsure" : verdict.state;
-  const [title, why, todo] = old ? ["No signal", "The machine stopped sending readings. These are the last ones.", ""] : state.words;
-  setText($("verdict"), title);
-  setText($("why"), why);
-  setText($("todo"), todo);
-  setText($("sanad"), (["ok", "starting"].includes(verdict.state) && !alarm) || old ? "" : state.sanad);
-  for (const sensor of state.sensors) {
-    const {name} = sensor, cell = cells[name], value = now.reported[name];
-    setText(cell.value, show(sensor, value));
-    cell.fill.style.width = Math.max(0, Math.min(100, 100 * value / sensor.full)) + "%";
-    cell.bar.classList.toggle("over", over.includes(name));
-    // Inside the limit the distance is exact. Past it the dot slows down, so it never leaves the picture.
-    const row = rows[name], far = verdict.distance[name], size = Math.abs(far);
-    const x = MIDDLE + Math.sign(far) * (size < 1 ? size * LIMIT : LIMIT + 100 * (1 - Math.exp((1 - size) / 2)));
-    setText(row.value, show(sensor, value));
-    row.dot.setAttribute("cx", x);
-    row.away.setAttribute("d", `M${x} ${row.y}H${MIDDLE}`);
-    row.group.setAttribute("class", "row " + (size > 1 ? "out " : "") + (verdict.state === "machine" ? "machine" : verdict.sensor === name ? verdict.state : ""));
-  }
-  if (verdict.sensor && verdict.sensor !== lastSensor) $("chartSensor").value = picked = verdict.sensor;
-  lastSensor = verdict.sensor;
-  if (state.simulated) for (const id of ["speed", "valve"]) if (document.activeElement !== $(id)) $(id).value = state[id];
-  chart();
-  pulse(verdict);
-}
-
-// The line under the header: how far the doubtful sensor is from what the others expect
-function pulse(verdict) {
-  const canvas = $("pulse"), w = canvas.width = canvas.clientWidth * devicePixelRatio, h = canvas.height = canvas.clientHeight * devicePixelRatio;
-  const c = canvas.getContext("2d"), name = verdict.sensor || state.sensors.at(-1).name, count = state.history.length;
-  const {full} = state.sensors.find(s => s.name === name);
-  c.strokeStyle = {ok: "#3cc3f5", starting: "#3cc3f5", sensor: "#ff7a6e"}[verdict.state] || "#f2b705";
-  c.lineWidth = 2.5 * devicePixelRatio;
-  c.lineJoin = "round";
-  c.beginPath();
-  state.history.forEach((point, i) => {
-    const off = (point.reported[name] - point.expected[name]) / full * 5;
-    c.lineTo(i * w / Math.max(1, count - 1), h / 2 - Math.max(-0.8, Math.min(0.8, off)) * h / 2);
-  });
-  c.stroke();
-}
-
-function chart() {
-  const canvas = $("chart"), scale = devicePixelRatio, w = canvas.clientWidth, h = canvas.clientHeight;
-  canvas.width = w * scale; canvas.height = h * scale;
-  const c = canvas.getContext("2d");
-  c.scale(scale, scale);
-  const css = getComputedStyle(document.documentElement), color = name => css.getPropertyValue(name).trim();
-  const lines = [["expected", "--blue", [12, 8]], ["reported", "--ink", []]];
-  if (showTruth && (state.simulated || state.test)) lines.push(["true", "--lie", [3, 6]]);
-  const values = lines.flatMap(([key]) => state.history.map(point => point[key][picked]));
-  let low = Math.min(...values), high = Math.max(...values);
-  const space = Math.max((high - low) * 0.12, Math.abs(high) * 0.03, 0.001);
-  low -= space; high += space;
-  const left = 90, x = i => left + i * (w - left - 10) / 119, y = v => h - 14 - (v - low) / (high - low) * (h - 28);
-  c.font = `18px ${getComputedStyle(document.body).fontFamily}`;
-  c.textAlign = "right"; c.textBaseline = "middle";
-  for (let i = 0; i < 4; i++) {
-    const v = low + (high - low) * (i + 0.5) / 4;
-    c.strokeStyle = color("--faint"); c.lineWidth = 1; c.beginPath(); c.moveTo(left, y(v)); c.lineTo(w - 10, y(v)); c.stroke();
-    c.fillStyle = color("--soft"); c.fillText(v.toFixed(state.sensors.find(s => s.name === picked).digits), left - 10, y(v));
-  }
-  for (const [key, ink, dash] of lines) {
-    c.strokeStyle = color(ink); c.lineWidth = 3.5; c.setLineDash(dash); c.beginPath();
-    state.history.forEach((point, i) => c.lineTo(x(i + 120 - state.history.length), y(point[key][picked])));
-    c.stroke();
-  }
-}
-
-// --- Keeping the page up to date ---
-function problem(error) {
-  $("offline").textContent = error.answered ? error.message : "Thiqa is not running. Start it with: uvicorn main:app --port 8001";
-  $("offline").hidden = false;
-}
-async function refresh() {
-  const id = selected;
-  try {
-    const [list, details] = await Promise.all([api("/machines"), api("/machines/" + id)]);
-    machines = list;
-    drawMachines();
-    if (id !== selected) return;  // another machine was chosen while waiting
-    state = details;
-    $("offline").hidden = true;
-    draw();
-  } catch (error) {
-    if (error.status === 404) selected = 0;  // someone removed this machine
-    else problem(error);
-  }
-}
-async function act(url, method = "POST", body = {}) {
-  try { return await api(url, method, body); } catch (error) { alert(error.message); } finally { refresh(); }
-}
-
-// --- Testing on the pump ---
-for (const name of ["Speed", "Flow", "Pressure", "Current", "Temperature", "Vibration"]) $("sensor").add(new Option(name, name.toLowerCase()));
-$("sensor").value = "temperature";
-$("attack").onclick = () => act("/test/attack");
-$("breakSensor").onclick = () => act("/test/break-sensor", "POST", {sensor: $("sensor").value, kind: $("kind").value});
-$("breakMachine").onclick = () => act("/test/break-machine", "POST", {kind: $("machine").value});
-$("reset").onclick = () => act("/test/repair");
-for (const id of ["speed", "valve"]) $(id).oninput = () => act("/test/controls", "POST", {speed: +$("speed").value, valve: +$("valve").value});
-$("chartSensor").onchange = () => { picked = $("chartSensor").value; chart(); };
-$("truth").onclick = () => {
-  showTruth = !showTruth;
-  $("truth").textContent = showTruth ? "Hide the truth" : "Show the truth";
-  $("truth").setAttribute("aria-pressed", showTruth);
-  $("truthKey").hidden = !showTruth;
-  chart();
-};
-
-// --- Testing on a machine that people added ---
-$("testKind").append(...[...$("kind").options].map(option => option.cloneNode(true)));
-
-// Twice the smallest error Thiqa can notice. A smaller number shows what can pass.
-function suggestSize() {
-  const sensor = state.sensors.find(s => s.name === $("testSensor").value), least = state.error_noticed[sensor.name];
-  $("sizeLabel").hidden = !["offset_low", "offset_high", "drift"].includes($("testKind").value);
-  $("sizeText").textContent = "Wrong by" + (sensor.unit ? ` (${sensor.unit})` : "");
-  if (least) $("testSize").value = (2 * least).toFixed(sensor.digits);
-}
-$("testSensor").onchange = $("testKind").onchange = suggestSize;
-$("startTest").onclick = async () => {
-  testError = "";
-  try {
-    await api(`/machines/${selected}/test`, "POST", {sensor: $("testSensor").value, kind: $("testKind").value, size: readNumber($("testSize")) ?? 0});
-    $("title").scrollIntoView({behavior: "smooth"});
-  } catch (error) { testError = error.message; }
-  refresh();
-};
-$("stopTest").onclick = () => act(`/machines/${selected}/test`, "DELETE");
-
-// --- Adding a machine ---
-const EXAMPLE = [["Speed", "rpm", "none", "", ""], ["Air flow", "m³/min", "too_low", "", ""], ["Pressure", "bar", "too_high", "", "9"],
-  ["Current", "A", "too_high", "", "50"], ["Oil temperature", "°C", "too_high", "", "95"]];
-
-function addRow([name, unit, danger, low, high] = ["", "", "too_high", "", ""]) {
-  if ($("sensorRows").children.length >= 12) { $("addError").textContent = "A machine can have up to 12 sensors."; return; }
-  const row = el("div", "", $("sensorRows"), "sensorRow");
-  const field = (text, tag, key) => {
-    const label = el("label", "", row);
-    el("span", text, label);
-    const node = el(tag, "", label);
-    node.dataset.key = key;
-    return node;
-  };
-  const input = field("Sensor", "input", "name");
-  input.maxLength = 24; input.required = true; input.dir = "auto"; input.value = name;
-  const unitInput = field("Unit", "input", "unit");
-  unitInput.maxLength = 10; unitInput.value = unit;
-  const side = field("Dangerous when", "select", "danger");
-  for (const [value, text] of [["too_high", "Too high"], ["too_low", "Too low"], ["both", "Both"], ["none", "Neither"]]) side.add(new Option(text, value));
-  side.value = danger;
-  for (const [text, key, value] of [["Low alarm", "low_limit", low], ["High alarm", "high_limit", high]]) {
-    const limit = field(text, "input", key);
-    limit.inputMode = "decimal"; limit.autocomplete = "off"; limit.value = value;
-  }
-  const remove = el("button", "Remove", row, "plain");
-  remove.type = "button";
-  remove.onclick = () => { if ($("sensorRows").children.length > 3) row.remove(); else $("addError").textContent = "At least 3 sensors are needed."; };
-  return input;
-}
-
-$("add").onclick = () => {
-  $("addForm").reset();
-  $("addError").textContent = "";
-  $("sensorRows").replaceChildren();
-  for (let i = 0; i < 3; i++) addRow();
-  $("addDialog").showModal();
-};
-$("addSensor").onclick = () => addRow()?.focus();
-$("example").onclick = () => {
-  $("addForm").name.value = "Compressor 2";
-  $("addForm").location.value = "Hall A";
-  $("sensorRows").replaceChildren();
-  EXAMPLE.forEach(addRow);
-};
-$("cancelAdd").onclick = () => $("addDialog").close();
-$("addForm").onsubmit = async (e) => {
-  e.preventDefault();
-  $("addError").textContent = "";
-  const read = row => {
-    const sensor = {};
-    for (const node of row.querySelectorAll("[data-key]")) {
-      sensor[node.dataset.key] = node.dataset.key.endsWith("_limit") ? readNumber(node) : node.value;
-    }
-    return sensor;
-  };
-  try {
-    const sensors = [...$("sensorRows").children].map(read);
-    const answer = await api("/machines", "POST", {name: $("addForm").name.value, location: $("addForm").location.value, sensors});
-    $("addDialog").close();
-    choose(answer.id);
-    showKey(answer.key);
-  } catch (error) { $("addError").textContent = error.message; }
-};
-
-function showKey(key) {
-  $("key").textContent = key;
-  $("copyKey").textContent = "Copy the key";
-  $("keyDialog").showModal();
-}
-$("copyKey").onclick = async () => {
-  try { await navigator.clipboard.writeText($("key").textContent); $("copyKey").textContent = "Copied"; }
-  catch { getSelection().selectAllChildren($("key")); $("copyKey").textContent = "Press Ctrl+C"; }
-};
-$("closeKey").onclick = () => $("keyDialog").close();
-$("keyDialog").onclose = () => { $("key").textContent = ""; };
-
-// --- Settings of a machine ---
-$("sendFile").onclick = async () => {
-  const file = $("file").files[0];
-  $("fileError").textContent = file ? "" : "Choose a file first.";
-  if (!file) return;
-  $("sendFile").disabled = true;
-  try { await api(`/machines/${selected}/normal-readings`, "POST", await file.text(), "text/csv"); $("file").value = ""; }
-  catch (error) { $("fileError").textContent = error.message; }
-  $("sendFile").disabled = false;
-  refresh();
-};
-$("saveLimits").onclick = async () => {
-  $("limitsError").textContent = "";
-  try {
-    const limits = {};
-    for (const input of $("limits").querySelectorAll("input")) (limits[input.dataset.sensor] ??= {})[input.dataset.key] = readNumber(input);
-    await api(`/machines/${selected}/limits`, "PUT", limits);
-    $("saveLimits").textContent = "Saved";
-    setTimeout(() => { $("saveLimits").textContent = "Save the limits"; }, 2000);
-  } catch (error) { $("limitsError").textContent = error.message; }
-  refresh();
-};
-$("newKey").onclick = async () => {
-  if (!confirm("The old key will stop working at once. Make a new one?")) return;
-  const answer = await act(`/machines/${selected}/key`);
-  if (answer) showKey(answer.key);
-};
-$("learnAgain").onclick = () => { if (confirm("Thiqa will forget this machine and stop watching it until it has learned again. Continue?")) act(`/machines/${selected}/learn-again`); };
-$("remove").onclick = async () => {
-  if (!confirm(`Remove ${state.name}? This cannot be undone.`)) return;
-  if (await act("/machines/" + selected, "DELETE")) choose(0);
-};
-$("logout").onclick = async () => { try { await api("/logout", "POST"); location.href = "/login"; } catch (error) { alert(error.message); } };
-
-(async function start() {
-  try { me = await api("/me"); } catch (error) { problem(error); return setTimeout(start, 3000); }
-  $("user").textContent = `${me.username} (${me.role})`;
-  // The same host as this page, so that the login is shared
-  const link = new URL(me.sanad);
-  if (["127.0.0.1", "localhost"].includes(link.hostname)) link.hostname = location.hostname;
-  $("sanadLink").href = link;
-  $("add").hidden = !isManager();
-  (async function loop() { await refresh(); setTimeout(loop, 400); })();
-})();
-</script>
+<dialog id="ask" aria-labelledby="askTitle">
+  <div class="sky"><h2 id="askTitle"></h2></div>
+  <form class="body" method="dialog">
+    <p id="askText"></p>
+    <div class="actions end"><button id="askNo" value="">Cancel</button><button class="main" id="askYes" value="yes"></button></div>
+  </form>
+</dialog>
+<script src="/static/app.js"></script>
 </body>
 </html>

@@ -49,6 +49,7 @@ flowchart LR
 | `login.py` | Logs people in with their Sanad account |
 | `main.py` | The API |
 | `index.html`, `login.html` | The pages |
+| `static/` | Their style, script, pictures and fonts |
 | `messages.py` | Turns a verdict into words |
 | `sanad.py` | Sends reports to Sanad |
 | `plant.py` | The simulated pump, and the ways it and its sensors can break |
@@ -68,7 +69,7 @@ The machine must be healthy, and run at all its usual speeds and loads, while Th
 
 ### Testing Thiqa on your machine
 
-Open **Test Thiqa on this machine**, choose a sensor and a problem, and see if Thiqa finds the lie. The test changes the readings inside Thiqa only:
+Choose the machine, open **Tests**, choose a sensor and a problem, and see if Thiqa finds the lie. The test changes the readings inside Thiqa only:
 
 - The machine is not touched, and nothing is sent to Sanad.
 - A second detector gets the changed readings. The real one goes on with the real readings, and if it finds a problem, the test ends.
@@ -108,7 +109,7 @@ pip install -r requirements.txt
 uvicorn main:app --port 8001
 ```
 
-Open http://127.0.0.1:8001 and log in with your Sanad account. If you are already logged in to Sanad, you are logged in here too. Open **Test Thiqa on this pump** and press **Hide an overheating motor**.
+Open http://127.0.0.1:8001 and log in with your Sanad account. If you are already logged in to Sanad, you are logged in here too. Open **Tests** and press **Hide an overheating motor**.
 
 To send reports, Thiqa reads Sanad's `sensor_key.txt` from the `maintenance` folder in your user folder. If yours is somewhere else, set its path first:
 
@@ -132,3 +133,7 @@ pytest -v
 - The alarm limits are examples. Real ones come from the manual of each machine.
 - It is made for one wrong sensor at a time. Several sensors falsified to agree with each other could fool it.
 - Both apps must run at the same address, such as 127.0.0.1, to share a login. On a network, they need HTTPS.
+
+## Credits
+
+The font is [IBM Plex Sans](https://github.com/IBM/plex) (SIL Open Font License), and most icons are from [Lucide](https://lucide.dev) (ISC License). Both licenses are in the `static` folder.

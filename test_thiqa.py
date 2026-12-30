@@ -1,4 +1,5 @@
 import asyncio
+import re
 import time
 
 import httpx
@@ -149,6 +150,26 @@ def test_everything_needs_a_login(fake):
              ("POST", "/test/attack"), ("POST", "/test/repair"), ("POST", "/test/break-sensor"),
              ("POST", "/test/break-machine"), ("POST", "/test/controls")]
     assert {client.request(*call).status_code for call in calls} == {401}
+
+
+def test_every_file_the_pages_need_is_there():
+    client = TestClient(main.app)
+    for page in ("/", "/login", "/static/style.css", "/static/app.js"):
+        text = client.get(page).text
+        links = re.findall(r'"(/[a-z]+(?:/[\w.-]+)?\.(?:svg|css|js))', text)
+        links += ["/static/" + name for name in re.findall(r"url\((fonts/[\w.-]+)\)", text)]
+        assert links, page
+        for link in links:
+            assert client.get(link).status_code == 200, link
+
+
+def test_every_icon_exists():
+    read = lambda name: (main.HERE / name).read_text(encoding="utf-8")
+    icons = set(re.findall(r'id="([a-z]+)"', read("static/icons.svg")))
+    used = set(re.findall(r"icons\.svg#([a-z]+)", read("index.html")))
+    script = read("static/app.js")
+    used |= set(re.findall(r'\["([a-z]+)", /', script)) | {"sensor", "machine", "silent", "warning", "check", "live", "out", "trash"}
+    assert used <= icons
 
 
 def test_login_and_logout_go_through_sanad(fake):
