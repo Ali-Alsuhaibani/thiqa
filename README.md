@@ -6,7 +6,9 @@
 
 If a sensor breaks, or someone replays its old readings to hide a problem, an ordinary alarm sees nothing wrong. Thiqa compares each sensor of a machine with the others, and names the one that does not fit.
 
-![An attack that the ordinary alarm misses and Thiqa finds](screenshot.png)
+![An attack that the ordinary alarm misses and Thiqa finds](pictures/attack.png)
+
+In this test, the temperature sensor repeats old readings while the motor overheats. It says 33.4 °C, the motor is really at 126.8 °C, and the control room sees nothing wrong. Thiqa notices that the other sensors do not fit, names the sensor, and opens an order in Sanad.
 
 It comes with a simulated pump to test on. You can add your own machines: Thiqa learns how each one runs, and then watches it. It has only been tried on simulated machines so far.
 
@@ -28,8 +30,11 @@ It comes with a simulated pump to test on. You can add your own machines: Thiqa 
 3. If they disagree for five readings, Thiqa leaves out one sensor at a time. If the rest agree once a certain one is out, that is the wrong one.
 4. If they disagree whoever is left out, the machine itself probably has a problem.
 5. Some signs need no other sensor: the same value every second, an exact repeat of old readings, or large jumps.
-
 6. The alarm limits work beside all this, also while Thiqa is learning. A sensor that is known to lie does not raise the alarm. If a warning gets worse and passes its limit, Sanad keeps one order and makes it urgent.
+
+This is step 4. The bearing of the pump is worn, so the vibration and the temperature rise, and the current changes. No single sensor explains that, so Thiqa blames none of them:
+
+![A machine fault, where Thiqa says to check the machine](pictures/machine-fault.png)
 
 ```mermaid
 flowchart LR
@@ -49,7 +54,8 @@ flowchart LR
 | `login.py` | Logs people in with their Sanad account |
 | `main.py` | The API |
 | `index.html`, `login.html` | The pages |
-| `static/` | Their style, script, pictures and fonts |
+| `static/` | Their style, script, drawings and fonts |
+| `pictures/` | The pictures on this page |
 | `messages.py` | Turns a verdict into words |
 | `sanad.py` | Sends reports to Sanad |
 | `plant.py` | The simulated pump, and the ways it and its sensors can break |
@@ -60,12 +66,20 @@ flowchart LR
 
 ## Adding a machine
 
+![The page for adding a machine and its sensors](pictures/add-machine.png)
+
 1. Press **Add a machine**, and name 3 to 12 sensors that depend on each other. For each one, say which side is dangerous, and its alarm limits if it has any. An engineer can change the limits later.
 2. Copy the key. Only a hash of it is stored, so it is shown once.
 3. The machine sends all its sensors together, once a second, to `POST /readings` with the header `X-Machine-Key`. The page shows an example.
 4. Thiqa learns from the first 1200 readings, about 20 minutes. If you already have old readings, send them as a CSV file instead.
 
-The machine must be healthy, and run at all its usual speeds and loads, while Thiqa learns. After that, the page shows how large an error Thiqa can notice in each sensor.
+The machine must be healthy, and run at all its usual speeds and loads, while Thiqa learns. After that, Thiqa watches it:
+
+![A machine that was added, with sensors that agree](pictures/healthy.png)
+
+The **Settings** page shows how large an error Thiqa can notice in each sensor, the alarm limits, and how to send the readings:
+
+![The settings of a machine](pictures/settings.png)
 
 ### Testing Thiqa on your machine
 
@@ -74,6 +88,8 @@ Choose the machine, open **Tests**, choose a sensor and a problem, and see if Th
 - The machine is not touched, and nothing is sent to Sanad.
 - A second detector gets the changed readings. The real one goes on with the real readings, and if it finds a problem, the test ends.
 - A test that someone forgets ends after 300 readings.
+
+![A test on a machine that was added](pictures/tests.png)
 
 To try it without a real machine, press **Use the example**, then run `python example_machine.py` and paste the key.
 
@@ -110,6 +126,8 @@ uvicorn main:app --port 8001
 ```
 
 Open http://127.0.0.1:8001 and log in with your Sanad account. If you are already logged in to Sanad, you are logged in here too. Open **Tests** and press **Hide an overheating motor**.
+
+![The tests of the simulated pump](pictures/tests-pump.png)
 
 To send reports, Thiqa reads Sanad's `sensor_key.txt` from the `maintenance` folder in your user folder. If yours is somewhere else, set its path first:
 
