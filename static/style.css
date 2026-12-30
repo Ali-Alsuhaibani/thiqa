@@ -284,3 +284,17 @@ dialog .body{display:grid;gap:20px;padding:24px 28px 28px}
   #values .bad dd{color:var(--coral)}
   #values .warn dd{color:var(--check)}
 }
+/* All three columns fit a phone, so nobody has to scroll to see who disagrees */
+@media(max-width:560px){
+  #together table{min-width:270px}
+  #together thead th{font-size:14px}
+  #together thead th:first-child{width:40%;padding-left:6px}
+  #together thead th:nth-child(2){padding-right:12px;text-align:right}
+  #together thead th:nth-child(2) span span:first-child{display:none}
+  #together thead th:nth-child(2)>span{justify-content:flex-end}
+  #together thead th:last-child{width:38%}
+  #together thead th:last-child>span{padding:0}
+  #together tbody button{padding:6px 0 6px 6px;font-size:16px}
+  #together tbody .icon{display:none}
+  #together .trend{padding-right:12px}
+}

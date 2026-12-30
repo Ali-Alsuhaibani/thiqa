@@ -450,6 +450,7 @@ function chart(sensor, lines, doubted) {
   }
   for (const [place, text] of labels) svg("text", place, box, text);  // last, so no line crosses the words
   for (const [text, at, anchor] of [[`${POINTS} readings ago`, left, "start"], [`${POINTS / 2}`, (left + width - 10) / 2, "middle"], ["Now", width - 10, "end"]]) {
+    if (anchor === "middle" && width < 420) continue;  // no room for it on a phone
     svg("text", {x: at, y: height - 6, "text-anchor": anchor}, box, text);
   }
 }
