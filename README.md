@@ -12,6 +12,10 @@ In this test, the temperature sensor repeats old readings while the motor overhe
 
 It comes with a simulated pump to test on. You can add your own machines: Thiqa learns how each one runs, and then watches it. It has only been tried on simulated machines so far.
 
+The pages also fit a screen as small as a phone. This is the same attack:
+
+![The attack at the size of a phone](pictures/phone.png)
+
 ## Requirements
 
 - Notice a sensor that is faulty or falsified, and say which one.
